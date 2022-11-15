@@ -38,11 +38,6 @@ final class ApiFactoryTest extends TestCase
     private $uriFactory;
 
     /**
-     * @var array
-     */
-    private $options;
-
-    /**
      * @var ApiFactory
      */
     private $object;
@@ -56,7 +51,6 @@ final class ApiFactoryTest extends TestCase
         $this->requestFactory = $this->createMock(RequestFactoryInterface::class);
         $this->streamFactory  = $this->createMock(StreamFactoryInterface::class);
         $this->uriFactory     = $this->createMock(UriFactoryInterface::class);
-        $this->options        = ['api.username' => 'test', 'api.password' => 'test'];
         $this->object         = new ApiFactory($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory);
     }
 
