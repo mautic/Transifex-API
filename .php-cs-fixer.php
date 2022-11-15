@@ -11,10 +11,10 @@ $finder = PhpCsFixer\Finder::create()
     ->ignoreDotFiles(true)
     ->ignoreVCS(true);
 
-return PhpCsFixer\Config::create()
-    ->setRules(
+$config = new PhpCsFixer\Config();
+return $config->setRules(
         [
-            'psr0'                                        => false,
+            // 'psr0'                                        => false,
             '@PSR2'                                       => true,
             'align_multiline_comment'                     => true,
             'array_indentation'                           => true,
@@ -68,7 +68,7 @@ return PhpCsFixer\Config::create()
             'modernize_types_casting'                     => true,
             'native_constant_invocation'                  => true,
             'native_function_casing'                      => true,
-            'native_function_invocation'                  => true,
+            'native_function_invocation'                  => ['include' => ['@all']],
             'new_with_braces'                             => true,
             'no_alias_functions'                          => true,
             'no_blank_lines_after_class_opening'          => true,
@@ -81,7 +81,7 @@ return PhpCsFixer\Config::create()
             'no_multiline_whitespace_around_double_arrow' => true,
             'no_null_property_initialization'             => true,
             'no_short_bool_cast'                          => true,
-            'no_short_echo_tag'                           => true,
+            // 'no_short_echo_tag'                           => true,
             'no_spaces_after_function_name'               => true,
             'no_spaces_inside_parenthesis'                => true,
             'no_superfluous_elseif'                       => true,
@@ -109,7 +109,7 @@ return PhpCsFixer\Config::create()
             'switch_case_semicolon_to_colon'              => true,
             'switch_case_space'                           => true,
             'ternary_to_null_coalescing'                  => true,
-            'trailing_comma_in_multiline_array'           => true,
+            // 'trailing_comma_in_multiline_array'           => true,
             'visibility_required'                         => [
                 'elements' => ['property', 'method', 'const'],
             ],
