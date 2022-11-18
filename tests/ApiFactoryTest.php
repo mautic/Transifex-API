@@ -3,6 +3,7 @@
 namespace Mautic\Transifex\Tests;
 
 use Mautic\Transifex\ApiFactory;
+use Mautic\Transifex\Config;
 use Mautic\Transifex\Connector\Formats;
 use Mautic\Transifex\Exception\UnknownApiConnectorException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -37,21 +38,23 @@ final class ApiFactoryTest extends TestCase
      */
     private $uriFactory;
 
-    /**
-     * @var ApiFactory
-     */
-    private $object;
+    private ApiFactory $object;
 
-    /**
-     * {@inheritdoc}
-     */
+    private Config $config;
+
     protected function setUp(): void
     {
         $this->client         = $this->createMock(ClientInterface::class);
         $this->requestFactory = $this->createMock(RequestFactoryInterface::class);
         $this->streamFactory  = $this->createMock(StreamFactoryInterface::class);
         $this->uriFactory     = $this->createMock(UriFactoryInterface::class);
-        $this->object         = new ApiFactory($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory);
+        $this->config         = new Config();
+
+        $this->config->setApiToken('some-api-token');
+        $this->config->setOrganization('some-organization');
+        $this->config->setProject('some-project');
+
+        $this->object = new ApiFactory($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory);
     }
 
     /**
@@ -61,17 +64,17 @@ final class ApiFactoryTest extends TestCase
     {
         $this->expectException(UnknownApiConnectorException::class);
 
-        $this->object->createApiConnector('fake');
+        $this->object->createApiConnector('fake', $this->config);
     }
 
     /**
-     * @testdox get() with the "formats" parameter returns an instance of the Formats object
+     * @testdox get() with the "Formats::class" parameter returns an instance of the Formats object
      */
     public function testGetFormats(): void
     {
         $this->assertInstanceOf(
             Formats::class,
-            $this->object->createApiConnector(Formats::class)
+            $this->object->createApiConnector(Formats::class, $this->config)
         );
     }
 }
