@@ -1,6 +1,6 @@
 ## Overview
 
-The Transifex API package provides a PHP interface for interacting with the [Transifex API](http://docs.transifex.com/api/).
+The Transifex API package provides a PHP interface for interacting with the [Transifex API](https://developers.transifex.com/reference/api-introduction).
 
 ### Basic Use
 
@@ -8,6 +8,7 @@ The primary interface for interacting with the Transifex package is the [Transif
 
 ```php
 use Mautic\Transifex\ApiFactory;
+use Mautic\Transifex\Config;
 use Mautic\Transifex\Transifex;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
@@ -23,26 +24,23 @@ $requestFactory = // new RequestFactoryInterface(); (any PSR-17 Request factory)
 $streamFactory = // new StreamFactoryInterface(); (any PSR-17 Stream factory)
 $uriFactory = // new UriFactoryInterface(); (any PSR-17 URI factory)
 
-$apiFactory = new ApiFactory($client, $requestFactory, $streamFactory, $uriFactory)
-$transifex = new Transifex($apiFactory);
+$apiFactory = new ApiFactory($client, $requestFactory, $streamFactory, $uriFactory);
+$config = new Config();
+$config->setApiToken('some-api-token');
+$config->setOrganization('some-organization');
+$config->setProject('some-project');
+$transifex = new Transifex($apiFactory, $config);
 ```
+
+[Follow the Transifex documentation on how to get the API Token.](https://developers.transifex.com/reference/api-authentication)
 
 The constructor takes one optional argument which is documented on the [class documentation](classes/Transifex.md) page.
-
-Once instantiated, the options which are used by the API objects can be managed through the `getOption()` and `setOption()` methods. For example, to define a custom namespace to locate API connector objects, you could use the following code:
-
-```php
-$transifex->setOption('my_option', 'value');
-
-// $option = 'value'
-$option = $transifex->getOption('my_option');
-```
 
 To retrieve an instance of an API object, you would use the `get()` method. API objects are named based on the documented sections of the Transifex API. To retrieve an object that can interface with the "formats" API section, you would use the following code:
 
 ```php
-/** @var \Mautic\Transifex\Connector\Formats $formats */
-$formats = $transifex->get('formats');
+$formats = $transifex->get(\Mautic\Transifex\Connector\Formats::class);
+\assert($formats instanceof \Mautic\Transifex\Connector\Formats);
 ```
 
 ### API Responses

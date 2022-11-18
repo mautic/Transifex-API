@@ -1,14 +1,14 @@
 ## Languageinfo
 
-The `Languageinfo` class is the interface to Transifex' [language info API](http://docs.transifex.com/api/language_info/) endpoints.
+The `Languageinfo` class is the interface to Transifex' [language info API](https://developers.transifex.com/reference/get_languages-language-id) endpoints.
 
 ### Getting a Languageinfo object
 
 An instance of the `Languageinfo` class should be retrieved through the `Transifex` class' `get()` factory.
 
 ```php
-/** @var \Mautic\Transifex\Connector\Languageinfo $formats */
-$languageInfo = $transifex->get('languageinfo');
+$languageInfo = $transifex->get(\Mautic\Transifex\Connector\Languageinfo::class);
+\assert($languageInfo instanceof \Mautic\Transifex\Connector\Languageinfo);
 ```
 
 ### Get information on a supported language
@@ -20,7 +20,7 @@ This method has one required parameter:
 * The language code to retrieve (string)
 
 ```php
-$apiResponse = $transifex->get('languageinfo')->getLanguage('en-US');
+$apiResponse = $languageInfo->getLanguage('en-US');
 ```
 
 ### Get information on all supported languages
@@ -28,5 +28,5 @@ $apiResponse = $transifex->get('languageinfo')->getLanguage('en-US');
 To retrieve information about all supported languages from the Transifex API, call the `Languageinfo::getLanguages()` method.
 
 ```php
-$apiResponse = $transifex->get('languageinfo')->getLanguages();
+$apiResponse = $languageInfo->getLanguages();
 ```

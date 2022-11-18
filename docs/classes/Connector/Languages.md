@@ -1,14 +1,14 @@
 ## Languages
 
-The `Languages` class is the interface to Transifex' [languages API](http://docs.transifex.com/api/languages/) endpoints.
+The `Languages` class is the interface to Transifex' [languages API](https://developers.transifex.com/reference/get_languages) endpoints.
 
 ### Getting a Languages object
 
 An instance of the `Languages` class should be retrieved through the `Transifex` class' `get()` factory.
 
 ```php
-/** @var \Mautic\Transifex\Connector\Languages $languages */
-$languages = $transifex->get('languages');
+$languages = $transifex->get(\Mautic\Transifex\Connector\Languages::class);
+\assert($languages instanceof \Mautic\Transifex\Connector\Languages);
 ```
 
 ### Create a language for a project
@@ -27,7 +27,7 @@ This method also has two optional parameters to pass additional information:
 * A boolean flag that if true, the API call does not fail and instead will return a list of invalid usernames (boolean, default false)
 
 ```php
-$apiResponse = $transifex->get('languages')->createLanguage('my-project', 'en-US', ['mbabker']);
+$apiResponse = $languages->createLanguage('my-project', 'en-US', ['mbabker']);
 ```
 
 The API requires at least one username to be provided. If the coordinators array is empty, an `\InvalidArgumentException` is thrown.
@@ -42,7 +42,7 @@ This method has two required parameters:
 * The language code for the language to delete (string)
 
 ```php
-$apiResponse = $transifex->get('languages')->deleteLanguage('my-project', 'en-US');
+$apiResponse = $languages->deleteLanguage('my-project', 'en-US');
 ```
 
 ### Get the coordinators for a project's language
@@ -55,7 +55,7 @@ This method has two required parameters:
 * The language code for the language to query (string)
 
 ```php
-$apiResponse = $transifex->get('languages')->getCoordinators('my-project', 'en-US');
+$apiResponse = $languages->getCoordinators('my-project', 'en-US');
 ```
 
 ### Get the details for a project's language
@@ -68,7 +68,7 @@ This method has two required parameters:
 * The language code for the language to query (string)
 
 ```php
-$apiResponse = $transifex->get('languages')->getLanguage('my-project', 'en-US');
+$apiResponse = $languages->getLanguage('my-project', 'en-US');
 ```
 
 This method also has one optional parameter to add the `?details` fragment:
@@ -76,7 +76,7 @@ This method also has one optional parameter to add the `?details` fragment:
 * True to add the `?details` fragment (bool)
 
 ```php
-$apiResponse = $transifex->get('languages')->getLanguage('my-project', 'en-US', true);
+$apiResponse = $languages->getLanguage('my-project', 'en-US', true);
 ```
 
 ### Get the project's languages
@@ -88,7 +88,7 @@ This method has one required parameter:
 * The slug for the project (string)
 
 ```php
-$apiResponse = $transifex->get('languages')->getLanguages('my-project');
+$apiResponse = $languages->getLanguages('my-project');
 ```
 
 ### Get the reviewers for a project's language
@@ -101,7 +101,7 @@ This method has two required parameters:
 * The language code for the language to query (string)
 
 ```php
-$apiResponse = $transifex->get('languages')->getReviewers('my-project', 'en-US');
+$apiResponse = $languages->getReviewers('my-project', 'en-US');
 ```
 
 ### Get the translators for a project's language
@@ -114,7 +114,7 @@ This method has two required parameters:
 * The language code for the language to query (string)
 
 ```php
-$apiResponse = $transifex->get('languages')->getTranslators('my-project', 'en-US');
+$apiResponse = $languages->getTranslators('my-project', 'en-US');
 ```
 
 ### Update the coordinators for a project's language
@@ -132,7 +132,7 @@ This method also has one optional parameter to pass additional information:
 * A boolean flag that if true, the API call does not fail and instead will return a list of invalid usernames (boolean, default false)
 
 ```php
-$apiResponse = $transifex->get('languages')->updateCoordinators('my-project', 'en-US', ['mbabker']);
+$apiResponse = $languages->updateCoordinators('my-project', 'en-US', ['mbabker']);
 ```
 
 The API requires at least one username to be provided. If the coordinators array is empty, an `\InvalidArgumentException` is thrown.
@@ -152,7 +152,7 @@ This method also has one optional parameter to pass additional information:
 * An array containing optional additional params to send with the request, this array should contain the 'translators' and 'reviewers' options with the option's name as a key in the array (associative array, defaults to an empty array)
 
 ```php
-$apiResponse = $transifex->get('languages')->updateLanguage('my-project', 'en-US', ['mbabker']);
+$apiResponse = $languages->updateLanguage('my-project', 'en-US', ['mbabker']);
 ```
 
 The API requires at least one username to be provided. If the coordinators array is empty, an `\InvalidArgumentException` is thrown.
@@ -172,7 +172,7 @@ This method also has one optional parameter to pass additional information:
 * A boolean flag that if true, the API call does not fail and instead will return a list of invalid usernames (boolean, default false)
 
 ```php
-$apiResponse = $transifex->get('languages')->updateReviewers('my-project', 'en-US', ['mbabker']);
+$apiResponse = $languages->updateReviewers('my-project', 'en-US', ['mbabker']);
 ```
 
 The API requires at least one username to be provided. If the reviewers array is empty, an `\InvalidArgumentException` is thrown.
@@ -192,7 +192,7 @@ This method also has one optional parameter to pass additional information:
 * A boolean flag that if true, the API call does not fail and instead will return a list of invalid usernames (boolean, default false)
 
 ```php
-$apiResponse = $transifex->get('languages')->updateTranslators('my-project', 'en-US', ['mbabker']);
+$apiResponse = $languages->updateTranslators('my-project', 'en-US', ['mbabker']);
 ```
 
 The API requires at least one username to be provided. If the translators array is empty, an `\InvalidArgumentException` is thrown.

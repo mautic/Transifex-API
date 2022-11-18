@@ -1,14 +1,14 @@
 ## Translationstrings
 
-The `Translationstrings` class is the interface to Transifex' [translation strings API](http://docs.transifex.com/api/translation_strings/) endpoints.
+The `Translationstrings` class is the interface to Transifex' [translation strings API](https://developers.transifex.com/reference/delete_resource-strings) endpoints.
 
 ### Getting a Translationstrings object
 
 An instance of the `Translationstrings` class should be retrieved through the `Transifex` class' `get()` factory.
 
 ```php
-/** @var \Mautic\Transifex\Connector\Translationstrings $translationStrings */
-$translationStrings = $transifex->get('translationstrings');
+$translationStrings = $transifex->get(\Mautic\Transifex\Connector\Translationstrings::class);
+\assert($translationStrings instanceof \Mautic\Transifex\Connector\Translationstrings);
 ```
 
 ### Get a resource's pseudolocalization strings
@@ -17,11 +17,10 @@ To get the pseudolocalization strings for a resource, call the `Translationstrin
 
 This method has two required parameters:
 
-* The slug for the project (string)
 * The slug for the resource (string)
 
 ```php
-$apiResponse = $transifex->get('translationstrings')->getPseudolocalizationStrings('my-project', 'resource-1');
+$apiResponse = $translationStrings->getPseudolocalizationStrings('resource-1');
 ```
 
 ### Get a resource's translation strings
@@ -30,7 +29,6 @@ To update a resource's translation, call the `Translationstrings::getStrings()` 
 
 This method has three required parameters:
 
-* The slug for the project (string)
 * The slug for the resource (string)
 * The language code for the requested translation (string)
 
@@ -40,5 +38,5 @@ This method also has two additional optional parameter:
 * An array containing optional additional params to send with the request, this array should contain all additional options not specified in the method's other parameters (associative array, defaults to an empty array)
 
 ```php
-$apiResponse = $transifex->get('translationstrings')->getStrings('my-project', 'resource-1', 'fr-FR');
+$apiResponse = $translationStrings->getStrings('resource-1', 'fr-FR');
 ```

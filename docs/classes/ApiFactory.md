@@ -26,6 +26,6 @@ $apiFactory = new ApiFactory($client, $requestFactory, $streamFactory, $uriFacto
 The factory is responsible for creating an [`ApiConnector`](ApiConnector.md) instance to communicate with the selected API segment.
 
 ```php
-/** @var \Mautic\Transifex\Connector\Translations $connector */
-$connector = $apiFactory->createApiConnector('translations');
+$connector = $apiFactory->createApiConnector(\Mautic\Transifex\Connector\Translations::class);
+\assert($connector instanceof \Mautic\Transifex\Connector\Translations);
 ```

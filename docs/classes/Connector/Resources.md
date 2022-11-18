@@ -1,14 +1,14 @@
 ## Resources
 
-The `Resources` class is the interface to Transifex' [resources API](http://docs.transifex.com/api/resources/) endpoints.
+The `Resources` class is the interface to Transifex' [resources API](https://developers.transifex.com/reference/get_resources) endpoints.
 
 ### Getting a Resources object
 
 An instance of the `Resources` class should be retrieved through the `Transifex` class' `get()` factory.
 
 ```php
-/** @var \Mautic\Transifex\Connector\Resources $resources */
-$resources = $transifex->get('resources');
+$resources = $transifex->get(\Mautic\Transifex\Connector\Resources::class);
+\assert($resources instanceof \Mautic\Transifex\Connector\Resources);
 ```
 
 ### Create a resource
@@ -29,7 +29,7 @@ This method also has one optional parameter to pass additional information:
 NOTE: To upload contents for this resource, this method allows either a filename or a string containing the contents. The filename should be passed in the 'file' key of the options array and the string contents passed in the 'content' key.
 
 ```php
-$apiResponse = $transifex->get('resources')->createResource('my-project', 'Resource 1', 'resource-1', 'INI');
+$apiResponse = $resources->createResource('my-project', 'Resource 1', 'resource-1', 'INI');
 ```
 
 If a filename has been provided and the file does not exist, an `\InvalidArgumentException` is thrown.
@@ -44,7 +44,7 @@ This method has two required parameters:
 * The slug for the resource (string)
 
 ```php
-$apiResponse = $transifex->get('resources')->deleteResource('my-project', 'resource-1');
+$apiResponse = $resources->deleteResource('my-project', 'resource-1');
 ```
 
 ### Get information about a resource
@@ -61,7 +61,7 @@ This method also has one additional optional parameter:
 * A flag to retrieve additional project details (boolean, defaults to false)
 
 ```php
-$apiResponse = $transifex->get('resources')->getResource('my-project', 'resource-1');
+$apiResponse = $resources->getResource('my-project', 'resource-1');
 ```
 
 ### Get a resource's contents
@@ -74,7 +74,7 @@ This method has two required parameters:
 * The slug for the resource (string)
 
 ```php
-$apiResponse = $transifex->get('resources')->getResourceContent('my-project', 'resource-1');
+$apiResponse = $resources->getResourceContent('my-project', 'resource-1');
 ```
 
 ### Get the list of the project's resources
@@ -86,7 +86,7 @@ This method has one required parameter:
 * The slug for the project (string)
 
 ```php
-$apiResponse = $transifex->get('resources')->getResources('my-project');
+$apiResponse = $resources->getResources('my-project');
 ```
 
 ### Update a resource's content
@@ -104,7 +104,7 @@ This method also has one additional optional parameter:
 * The resource type provided in the third parameter, must be either 'string' or 'file' (string)
 
 ```php
-$apiResponse = $transifex->get('resources')->updateResourceContent('my-project', 'resource-1', 'TEST="My Test String"');
+$apiResponse = $resources->updateResourceContent('my-project', 'resource-1', 'TEST="My Test String"');
 ```
 
 If a filename has been provided and the file does not exist, an `\InvalidArgumentException` is thrown.
