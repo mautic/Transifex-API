@@ -31,6 +31,8 @@ abstract class ApiConnector
         UriFactoryInterface $uriFactory,
         ConfigInterface $config
     ) {
+        $config->validate();
+
         $this->client         = $client;
         $this->requestFactory = $requestFactory;
         $this->streamFactory  = $streamFactory;
