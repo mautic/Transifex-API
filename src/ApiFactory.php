@@ -12,40 +12,11 @@ use Psr\Http\Message\UriFactoryInterface;
  */
 final class ApiFactory implements FactoryInterface
 {
-    /**
-     * The HTTP client.
-     *
-     * @var ClientInterface
-     */
-    private $client;
+    private ClientInterface $client;
+    private RequestFactoryInterface $requestFactory;
+    private StreamFactoryInterface $streamFactory;
+    private UriFactoryInterface $uriFactory;
 
-    /**
-     * The request factory.
-     *
-     * @var RequestFactoryInterface
-     */
-    private $requestFactory;
-
-    /**
-     * The stream factory.
-     *
-     * @var StreamFactoryInterface
-     */
-    private $streamFactory;
-
-    /**
-     * The URI factory.
-     *
-     * @var UriFactoryInterface
-     */
-    private $uriFactory;
-
-    /**
-     * @param ClientInterface         $client         The HTTP client
-     * @param RequestFactoryInterface $requestFactory The request factory
-     * @param StreamFactoryInterface  $streamFactory  The stream factory
-     * @param UriFactoryInterface     $uriFactory     The URI factory
-     */
     public function __construct(
         ClientInterface $client,
         RequestFactoryInterface $requestFactory,
@@ -58,26 +29,12 @@ final class ApiFactory implements FactoryInterface
         $this->uriFactory     = $uriFactory;
     }
 
-    /**
-     * Factory method to create API connectors.
-     *
-     * @param string $name    Name of the API connector to retrieve
-     * @param array  $options API connector options
-     *
-     * @return ApiConnector
-     *
-     * @throws Exception\UnknownApiConnectorException
-     */
-    public function createApiConnector(string $name, array $options = []): ApiConnector
+    public function createApiConnector(string $connectorFQCN, ConfigInterface $config): ApiConnector
     {
-        $namespace = __NAMESPACE__ . '\\Connector';
-        $class     = $namespace . '\\' . \ucfirst(\strtolower($name));
-
-        if (\class_exists($class)) {
-            return new $class($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $options);
+        if (!class_exists($connectorFQCN)) {
+            throw new Exception\UnknownApiConnectorException(sprintf('The API connector "%s" does not exist.', $connectorFQCN));
         }
 
-        // No class found, sorry!
-        throw new Exception\UnknownApiConnectorException("Could not find an API object for '$name'.");
+        return new $connectorFQCN($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $config);
     }
 }

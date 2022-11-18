@@ -71,7 +71,7 @@ final class ApiFactoryTest extends TestCase
     {
         $this->assertInstanceOf(
             Formats::class,
-            $this->object->createApiConnector('formats')
+            $this->object->createApiConnector(Formats::class)
         );
     }
 }

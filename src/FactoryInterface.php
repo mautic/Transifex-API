@@ -10,12 +10,13 @@ interface FactoryInterface
     /**
      * Factory method to create API connectors.
      *
-     * @param string $name    Name of the API object to retrieve
-     * @param array  $options Transifex options array
-     *
-     * @return ApiConnector
-     *
+     * @template T of ApiConnector
+     * 
+     * @param class-string<T> $connectorFQCN
+     * 
+     * @return T
+     * 
      * @throws Exception\UnknownApiConnectorException
      */
-    public function createApiConnector(string $name, array $options = []): ApiConnector;
+    public function createApiConnector(string $connectorFQCN, ConfigInterface $config): ApiConnector;
 }
