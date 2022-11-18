@@ -1,6 +1,8 @@
 CHANGELOG for the Transifex API Package
 ===============
 
+See https://github.com/mautic/Transifex-API/releases for newer releases.
+
 * 3.0.0 (2019-11-19)
 
  * Raised minimum PHP version to 7.2
