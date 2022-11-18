@@ -3,6 +3,7 @@
 namespace Mautic\Transifex;
 
 use Mautic\Transifex\Exception\InvalidConfigurationException;
+use Mautic\Transifex\Exception\MissingCredentialsException;
 
 final class Config implements ConfigInterface
 {
@@ -54,7 +55,7 @@ final class Config implements ConfigInterface
     public function validate(): void
     {
         if (empty($this->apiToken)) {
-            throw new InvalidConfigurationException('The API token is required.');
+            throw new MissingCredentialsException('The API token is required.');
         }
 
         if (empty($this->baseUri)) {
