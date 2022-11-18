@@ -121,7 +121,7 @@ final class Projects extends ApiConnector
             }
         }
 
-        $request = $this->createRequest('POST', $this->createUri('/api/2/projects/'));
+        $request = $this->createRequest('POST', $this->createUri('projects'));
         $request = $request->withBody($this->streamFactory->createStream(\json_encode($data)));
         $request = $request->withHeader('Content-Type', 'application/json');
 
@@ -137,7 +137,7 @@ final class Projects extends ApiConnector
      */
     public function deleteProject(string $slug): ResponseInterface
     {
-        return $this->client->sendRequest($this->createRequest('DELETE', $this->createUri("/api/2/project/$slug")));
+        return $this->client->sendRequest($this->createRequest('DELETE', $this->createUri("projects/$slug")));
     }
 
     /**
@@ -147,18 +147,7 @@ final class Projects extends ApiConnector
      */
     public function getOrganizationProjects(string $organization): ResponseInterface
     {
-        // This API endpoint uses the newer `api.transifex.com` subdomain, only change if the default www was given
-        $currentBaseUri = $this->getOption('base_uri');
-
-        if (!$currentBaseUri || $currentBaseUri === 'https://www.transifex.com') {
-            $this->setOption('base_uri', 'https://api.transifex.com');
-        }
-
-        try {
-            return $this->client->sendRequest($this->createRequest('GET', $this->createUri("/organizations/$organization/projects/")));
-        } finally {
-            $this->setOption('base_uri', $currentBaseUri);
-        }
+        return $this->client->sendRequest($this->createRequest('GET', $this->createUri("organizations/$organization/projects")));
     }
 
     /**
@@ -171,7 +160,7 @@ final class Projects extends ApiConnector
      */
     public function getProject(string $project, bool $details = false): ResponseInterface
     {
-        $uri = $this->createUri("/api/2/project/$project/");
+        $uri = $this->createUri("projects/$project/");
 
         if ($details) {
             $uri = $uri->withQuery('details');
@@ -187,7 +176,7 @@ final class Projects extends ApiConnector
      */
     public function getProjects(): ResponseInterface
     {
-        return $this->client->sendRequest($this->createRequest('GET', $this->createUri('/api/2/projects/')));
+        return $this->client->sendRequest($this->createRequest('GET', $this->createUri('projects')));
     }
 
     /**
@@ -209,7 +198,7 @@ final class Projects extends ApiConnector
             throw new \RuntimeException('There is no data to send to Transifex.');
         }
 
-        $request = $this->createRequest('PUT', $this->createUri("/api/2/project/$slug/"));
+        $request = $this->createRequest('PUT', $this->createUri("projects/$slug/"));
         $request = $request->withBody($this->streamFactory->createStream(\json_encode($data)));
         $request = $request->withHeader('Content-Type', 'application/json');
 

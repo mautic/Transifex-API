@@ -19,6 +19,6 @@ final class Formats extends ApiConnector
      */
     public function getFormats(): ResponseInterface
     {
-        return $this->client->sendRequest($this->createRequest('GET', $this->createUri('/api/2/formats')));
+        return $this->client->sendRequest($this->createRequest('GET', $this->createUri('i18n_formats')));
     }
 }

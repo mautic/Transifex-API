@@ -3,6 +3,7 @@
 namespace Mautic\Transifex\Connector;
 
 use Mautic\Transifex\ApiConnector;
+use Mautic\Transifex\ConfigInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -16,26 +17,14 @@ use Psr\Http\Message\UriFactoryInterface;
  */
 final class Organizations extends ApiConnector
 {
-    /**
-     * @param ClientInterface         $client         The HTTP client
-     * @param RequestFactoryInterface $requestFactory The request factory
-     * @param StreamFactoryInterface  $streamFactory  The stream factory
-     * @param UriFactoryInterface     $uriFactory     The URI factory
-     * @param array                   $options        Transifex options array
-     */
     public function __construct(
         ClientInterface $client,
         RequestFactoryInterface $requestFactory,
         StreamFactoryInterface $streamFactory,
         UriFactoryInterface $uriFactory,
-        array $options = []
+        ConfigInterface $config
     ) {
-        parent::__construct($client, $requestFactory, $streamFactory, $uriFactory, $options);
-
-        // This API group uses the newer `api.transifex.com` subdomain, only change if the default www was given
-        if (!$this->getOption('base_uri') || $this->getOption('base_uri') === 'https://www.transifex.com') {
-            $this->setOption('base_uri', 'https://api.transifex.com');
-        }
+        parent::__construct($client, $requestFactory, $streamFactory, $uriFactory, $config);
     }
 
     /**
@@ -45,6 +34,6 @@ final class Organizations extends ApiConnector
      */
     public function getOrganizations(): ResponseInterface
     {
-        return $this->client->sendRequest($this->createRequest('GET', $this->createUri('/organizations/')));
+        return $this->client->sendRequest($this->createRequest('GET', $this->createUri('organizations')));
     }
 }
