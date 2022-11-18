@@ -17,7 +17,7 @@ final class TranslationstringsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getPseudolocalizationStrings('mautic', 'mautic-transifex');
+        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getPseudolocalizationStrings('mautic', 'mautic-transifex');
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/pseudo/');
 
@@ -35,7 +35,7 @@ final class TranslationstringsTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getPseudolocalizationStrings('mautic', 'mautic-transifex');
+        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getPseudolocalizationStrings('mautic', 'mautic-transifex');
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/pseudo/', 'GET', 500);
     }
@@ -47,7 +47,7 @@ final class TranslationstringsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getStrings('mautic', 'mautic-transifex', 'en_US');
+        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getStrings('mautic', 'mautic-transifex', 'en_US');
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/translation/en_US/strings/');
     }
@@ -59,7 +59,7 @@ final class TranslationstringsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getStrings('mautic', 'mautic-transifex', 'en_US', true);
+        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getStrings('mautic', 'mautic-transifex', 'en_US', true);
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/translation/en_US/strings/');
 
@@ -77,7 +77,7 @@ final class TranslationstringsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getStrings(
+        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getStrings(
             'mautic',
             'mautic-transifex',
             'en_US',
@@ -101,7 +101,7 @@ final class TranslationstringsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getStrings(
+        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getStrings(
             'mautic',
             'mautic-transifex',
             'en_US',
@@ -125,7 +125,7 @@ final class TranslationstringsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getStrings(
+        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getStrings(
             'mautic',
             'mautic-transifex',
             'en_US',
@@ -149,7 +149,7 @@ final class TranslationstringsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getStrings(
+        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getStrings(
             'mautic',
             'mautic-transifex',
             'en_US',
@@ -173,7 +173,7 @@ final class TranslationstringsTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getStrings('mautic', 'mautic-transifex', 'en_US');
+        (new Translationstrings($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getStrings('mautic', 'mautic-transifex', 'en_US');
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/translation/en_US/strings/', 'GET', 500);
     }

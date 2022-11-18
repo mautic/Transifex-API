@@ -19,7 +19,7 @@ final class TranslationsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getTranslation('mautic', 'mautic-transifex', 'en_US', 'default');
+        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getTranslation('mautic', 'mautic-transifex', 'en_US', 'default');
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/translation/en_US');
 
@@ -37,7 +37,7 @@ final class TranslationsTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getTranslation('mautic', 'mautic-transifex', 'en_US', 'default');
+        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getTranslation('mautic', 'mautic-transifex', 'en_US', 'default');
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/translation/en_US', 'GET', 500);
     }
@@ -49,7 +49,7 @@ final class TranslationsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateTranslation(
+        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateTranslation(
             'mautic',
             'mautic-transifex',
             'en_US',
@@ -67,7 +67,7 @@ final class TranslationsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateTranslation(
+        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateTranslation(
             'mautic',
             'mautic-transifex',
             'en_US',
@@ -84,7 +84,7 @@ final class TranslationsTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateTranslation(
+        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateTranslation(
             'mautic',
             'mautic-transifex',
             'en_US',
@@ -101,7 +101,7 @@ final class TranslationsTest extends ApiConnectorTestCase
     {
         $this->expectException(InvalidFileTypeException::class);
 
-        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateTranslation(
+        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateTranslation(
             'mautic',
             'mautic-transifex',
             'en_US',
@@ -117,7 +117,7 @@ final class TranslationsTest extends ApiConnectorTestCase
     {
         $this->expectException(MissingFileException::class);
 
-        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateTranslation(
+        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateTranslation(
             'mautic',
             'mautic-transifex',
             'en_US',

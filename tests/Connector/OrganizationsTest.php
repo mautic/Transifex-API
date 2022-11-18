@@ -17,12 +17,12 @@ final class OrganizationsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Organizations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getOrganizations();
+        (new Organizations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getOrganizations();
 
-        $this->assertCorrectRequestAndResponse('/organizations/');
+        $this->assertCorrectRequestAndResponse('/organizations');
 
         $this->assertSame(
-            'api.transifex.com',
+            'rest.api.transifex.com',
             $this->client->getRequest()->getUri()->getHost(),
             'The API request did not use the new api subdomain.'
         );
@@ -35,12 +35,12 @@ final class OrganizationsTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Organizations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getOrganizations();
+        (new Organizations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getOrganizations();
 
-        $this->assertCorrectRequestAndResponse('/organizations/', 'GET', 500);
+        $this->assertCorrectRequestAndResponse('/organizations', 'GET', 500);
 
         $this->assertSame(
-            'api.transifex.com',
+            'rest.api.transifex.com',
             $this->client->getRequest()->getUri()->getHost(),
             'The API request did not use the new api subdomain.'
         );

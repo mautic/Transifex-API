@@ -3,7 +3,6 @@
 namespace Mautic\Transifex\Tests\Connector;
 
 use Mautic\Transifex\Connector\Resources;
-use Mautic\Transifex\Exception\InvalidConfigurationException;
 use Mautic\Transifex\Exception\InvalidFileTypeException;
 use Mautic\Transifex\Exception\MissingFileException;
 use Mautic\Transifex\Tests\ApiConnectorTestCase;
@@ -28,7 +27,7 @@ final class ResourcesTest extends ApiConnectorTestCase
             'content'             => 'Test="Test"',
         ];
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->createResource(
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->createResource(
             'mautic-transifex',
             'Mautic Transifex Data',
             'mautic-transifex',
@@ -54,7 +53,7 @@ final class ResourcesTest extends ApiConnectorTestCase
             'file'                => __DIR__ . '/../stubs/source.ini',
         ];
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->createResource(
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->createResource(
             'mautic-transifex',
             'Mautic Transifex Data',
             'mautic-transifex',
@@ -80,7 +79,7 @@ final class ResourcesTest extends ApiConnectorTestCase
             'file'                => __DIR__ . '/stubs/does-not-exist.ini',
         ];
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->createResource(
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->createResource(
             'mautic-transifex',
             'Mautic Transifex Data',
             'mautic-transifex',
@@ -96,7 +95,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->createResource(
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->createResource(
             'mautic-transifex',
             'Mautic Transifex Data',
             'mautic-transifex',
@@ -114,7 +113,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest(204);
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->deleteResource('mautic', 'mautic-transifex');
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->deleteResource('mautic', 'mautic-transifex');
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex', 'DELETE', 204);
     }
@@ -126,7 +125,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->deleteResource('mautic', 'mautic-transifex');
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->deleteResource('mautic', 'mautic-transifex');
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex', 'DELETE', 500);
     }
@@ -138,7 +137,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getResource('mautic', 'mautic-transifex', true);
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getResource('mautic', 'mautic-transifex', true);
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/');
 
@@ -156,7 +155,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getResource('mautic', 'mautic-transifex', true);
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getResource('mautic', 'mautic-transifex', true);
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/', 'GET', 500);
     }
@@ -168,7 +167,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getResourceContent('mautic', 'mautic-transifex');
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getResourceContent('mautic', 'mautic-transifex');
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/content/');
     }
@@ -180,7 +179,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getResourceContent('mautic', 'mautic-transifex');
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getResourceContent('mautic', 'mautic-transifex');
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/content/', 'GET', 500);
     }
@@ -192,7 +191,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getResources('mautic');
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getResources('mautic');
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resources');
     }
@@ -204,7 +203,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getResources('mautic');
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getResources('mautic');
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resources', 'GET', 500);
     }
@@ -216,7 +215,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateResourceContent(
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateResourceContent(
             'mautic',
             'mautic-transifex',
             __DIR__ . '/../stubs/source.ini',
@@ -233,7 +232,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateResourceContent(
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateResourceContent(
             'mautic',
             'mautic-transifex',
             'TEST="Test"'
@@ -249,7 +248,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateResourceContent('mautic', 'mautic-transifex', 'TEST="Test"');
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateResourceContent('mautic', 'mautic-transifex', 'TEST="Test"');
 
         $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/content/', 'PUT', 500);
     }
@@ -261,7 +260,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->expectException(InvalidFileTypeException::class);
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateResourceContent(
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateResourceContent(
             'mautic',
             'mautic-transifex',
             'TEST="Test"',
@@ -276,7 +275,7 @@ final class ResourcesTest extends ApiConnectorTestCase
     {
         $this->expectException(MissingFileException::class);
 
-        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateResourceContent(
+        (new Resources($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateResourceContent(
             'mautic',
             'mautic-transifex',
             __DIR__ . '/stubs/does-not-exist.ini',

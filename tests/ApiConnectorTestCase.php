@@ -6,6 +6,8 @@ use GuzzleHttp\Psr7\Response;
 use Http\Factory\Guzzle\RequestFactory;
 use Http\Factory\Guzzle\StreamFactory;
 use Http\Factory\Guzzle\UriFactory;
+use Mautic\Transifex\Config;
+use Mautic\Transifex\ConfigInterface;
 use Mautic\Transifex\Tests\Client\TransifexTestClient;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestFactoryInterface;
@@ -17,14 +19,7 @@ use Psr\Http\Message\UriFactoryInterface;
  */
 abstract class ApiConnectorTestCase extends TestCase
 {
-    /**
-     * @var array
-     */
-    protected $options = [
-        'api.username' => 'test',
-        'api.password' => 'pass',
-        'base_uri'     => 'https://www.transifex.com',
-    ];
+    protected ConfigInterface $config;
 
     /**
      * @var TransifexTestClient
@@ -70,6 +65,10 @@ abstract class ApiConnectorTestCase extends TestCase
         $this->requestFactory = new RequestFactory();
         $this->streamFactory  = new StreamFactory();
         $this->uriFactory     = new UriFactory();
+        $this->config         = new Config();
+        $this->config->setApiToken('some-api-token');
+        $this->config->setOrganization('some-organization');
+        $this->config->setProject('some-project');
     }
 
     /**

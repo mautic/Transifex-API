@@ -40,7 +40,7 @@ final class ProjectsTest extends ApiConnectorTestCase
             'type'               => 1,
         ];
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->createProject(
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->createProject(
             'Mautic Transifex',
             'mautic-transifex',
             'Test Project',
@@ -48,7 +48,7 @@ final class ProjectsTest extends ApiConnectorTestCase
             $options
         );
 
-        $this->assertCorrectRequestAndResponse('/api/2/projects/', 'POST', 201);
+        $this->assertCorrectRequestAndResponse('/projects', 'POST', 201);
     }
 
     /**
@@ -58,7 +58,7 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->createProject(
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->createProject(
             'Mautic Transifex',
             'mautic-transifex',
             'Test Project',
@@ -66,7 +66,7 @@ final class ProjectsTest extends ApiConnectorTestCase
             ['repository_url' => 'https://www.mautic.com']
         );
 
-        $this->assertCorrectRequestAndResponse('/api/2/projects/', 'POST', 500);
+        $this->assertCorrectRequestAndResponse('/projects', 'POST', 500);
     }
 
     /**
@@ -76,7 +76,7 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->expectException(InvalidConfigurationException::class);
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->createProject(
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->createProject(
             'Mautic Transifex',
             'mautic-transifex',
             'Test Project',
@@ -92,7 +92,7 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->expectException(InvalidConfigurationException::class);
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->createProject(
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->createProject(
             'Mautic Transifex',
             'mautic-transifex',
             'Test Project',
@@ -107,9 +107,9 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest(204);
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->deleteProject('mautic-transifex');
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->deleteProject('mautic-transifex');
 
-        $this->assertCorrectRequestAndResponse('/api/2/project/mautic-transifex', 'DELETE', 204);
+        $this->assertCorrectRequestAndResponse('/projects/mautic-transifex', 'DELETE', 204);
     }
 
     /**
@@ -119,9 +119,9 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->deleteProject('mautic-transifex');
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->deleteProject('mautic-transifex');
 
-        $this->assertCorrectRequestAndResponse('/api/2/project/mautic-transifex', 'DELETE', 500);
+        $this->assertCorrectRequestAndResponse('/projects/mautic-transifex', 'DELETE', 500);
     }
 
     /**
@@ -131,42 +131,14 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getOrganizationProjects('mautic');
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getOrganizationProjects('mautic');
 
-        $this->assertCorrectRequestAndResponse('/organizations/mautic/projects/');
+        $this->assertCorrectRequestAndResponse('/organizations/mautic/projects');
 
         $this->assertSame(
-            'api.transifex.com',
+            'rest.api.transifex.com',
             $this->client->getRequest()->getUri()->getHost(),
             'The API request did not use the new api subdomain.'
-        );
-    }
-
-    /**
-     * @testdox Calling any method after getOrganizationProjects() calls the correct API endpoint
-     */
-    public function testGetOrganizationProjectsThenGetProjects(): void
-    {
-        $this->prepareSuccessTest();
-
-        $projects = new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options);
-
-        $projects->getOrganizationProjects('mautic');
-
-        $this->assertSame(
-            'api.transifex.com',
-            $this->client->getRequest()->getUri()->getHost(),
-            'The API request did not use the new api subdomain.'
-        );
-
-        $this->prepareSuccessTest();
-
-        $projects->getProjects();
-
-        $this->assertSame(
-            'www.transifex.com',
-            $this->client->getRequest()->getUri()->getHost(),
-            'The API request did not switch back to the www subdomain.'
         );
     }
 
@@ -177,51 +149,15 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getOrganizationProjects('mautic');
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getOrganizationProjects('mautic');
 
-        $this->assertCorrectRequestAndResponse('/organizations/mautic/projects/', 'GET', 500);
+        $this->assertCorrectRequestAndResponse('/organizations/mautic/projects', 'GET', 500);
 
         $this->assertSame(
-            'api.transifex.com',
+            'rest.api.transifex.com',
             $this->client->getRequest()->getUri()->getHost(),
             'The API request did not use the new api subdomain.'
         );
-    }
-
-    /**
-     * @testdox The API URI is reset when an Exception is thrown by getOrganizationProjects()
-     */
-    public function testGetOrganizationProjectsResetsApiUriOnException(): void
-    {
-        $this->client = new class() implements ClientInterface {
-            public function sendRequest(RequestInterface $request): ResponseInterface
-            {
-                throw new class('Testing') extends \RuntimeException implements ClientExceptionInterface {
-                };
-            }
-        };
-
-        $projects = new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options);
-
-        try {
-            $projects->getOrganizationProjects('mautic');
-
-            $this->fail(\sprintf('A %s should be thrown.', ClientExceptionInterface::class));
-        } catch (ClientExceptionInterface $exception) {
-            // I don't think the options should be a public thing on connectors so use Reflection to get into them for this assertion
-            $reflection = new \ReflectionClass($projects);
-
-            $optionsProperty = $reflection->getProperty('options');
-            $optionsProperty->setAccessible(true);
-
-            $options = $optionsProperty->getValue($projects);
-
-            $this->assertSame(
-                'https://www.transifex.com',
-                $options['base_uri'],
-                'The API request did not switch back to the www subdomain.'
-            );
-        }
     }
 
     /**
@@ -231,9 +167,9 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getProject('mautic-transifex', true);
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getProject('mautic-transifex', true);
 
-        $this->assertCorrectRequestAndResponse('/api/2/project/mautic-transifex/');
+        $this->assertCorrectRequestAndResponse('/projects/mautic-transifex/');
 
         $this->assertSame(
             'details',
@@ -249,9 +185,9 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getProject('mautic-transifex', true);
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getProject('mautic-transifex', true);
 
-        $this->assertCorrectRequestAndResponse('/api/2/project/mautic-transifex/', 'GET', 500);
+        $this->assertCorrectRequestAndResponse('/projects/mautic-transifex/', 'GET', 500);
     }
 
     /**
@@ -261,9 +197,9 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getProjects();
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getProjects();
 
-        $this->assertCorrectRequestAndResponse('/api/2/projects/');
+        $this->assertCorrectRequestAndResponse('/projects');
     }
 
     /**
@@ -273,9 +209,9 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getProjects();
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getProjects();
 
-        $this->assertCorrectRequestAndResponse('/api/2/projects/', 'GET', 500);
+        $this->assertCorrectRequestAndResponse('/projects', 'GET', 500);
     }
 
     /**
@@ -303,9 +239,9 @@ final class ProjectsTest extends ApiConnectorTestCase
             'type'               => 1,
         ];
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateProject('mautic-transifex', $options);
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateProject('mautic-transifex', $options);
 
-        $this->assertCorrectRequestAndResponse('/api/2/project/mautic-transifex/', 'PUT');
+        $this->assertCorrectRequestAndResponse('/projects/mautic-transifex/', 'PUT');
     }
 
     /**
@@ -315,12 +251,12 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateProject(
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateProject(
             'mautic-transifex',
             ['long_description' => 'My test project']
         );
 
-        $this->assertCorrectRequestAndResponse('/api/2/project/mautic-transifex/', 'PUT', 500);
+        $this->assertCorrectRequestAndResponse('/projects/mautic-transifex/', 'PUT', 500);
     }
 
     /**
@@ -330,7 +266,7 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->expectException(\RuntimeException::class);
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateProject('mautic-transifex', []);
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateProject('mautic-transifex', []);
     }
 
     /**
@@ -340,6 +276,6 @@ final class ProjectsTest extends ApiConnectorTestCase
     {
         $this->expectException(InvalidConfigurationException::class);
 
-        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->updateProject('mautic-transifex', ['license' => 'failure']);
+        (new Projects($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->updateProject('mautic-transifex', ['license' => 'failure']);
     }
 }

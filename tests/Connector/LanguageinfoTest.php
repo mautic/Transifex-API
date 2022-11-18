@@ -17,7 +17,7 @@ final class LanguageinfoTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Languageinfo($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getLanguage('en_GB');
+        (new Languageinfo($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getLanguage('en_GB');
 
         $this->assertCorrectRequestAndResponse('/api/2/language/en_GB/');
     }
@@ -29,7 +29,7 @@ final class LanguageinfoTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Languageinfo($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getLanguage('en_GB');
+        (new Languageinfo($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getLanguage('en_GB');
 
         $this->assertCorrectRequestAndResponse('/api/2/language/en_GB/', 'GET', 500);
     }
@@ -41,7 +41,7 @@ final class LanguageinfoTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Languageinfo($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getLanguages();
+        (new Languageinfo($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getLanguages();
 
         $this->assertCorrectRequestAndResponse('/api/2/languages/');
     }
@@ -53,7 +53,7 @@ final class LanguageinfoTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Languageinfo($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getLanguages();
+        (new Languageinfo($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getLanguages();
 
         $this->assertCorrectRequestAndResponse('/api/2/languages/', 'GET', 500);
     }

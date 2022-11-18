@@ -17,9 +17,9 @@ final class FormatsTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        (new Formats($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getFormats();
+        (new Formats($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getFormats();
 
-        $this->assertCorrectRequestAndResponse('/api/2/formats');
+        $this->assertCorrectRequestAndResponse('/i18n_formats');
     }
 
     /**
@@ -29,8 +29,8 @@ final class FormatsTest extends ApiConnectorTestCase
     {
         $this->prepareFailureTest();
 
-        (new Formats($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getFormats();
+        (new Formats($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getFormats();
 
-        $this->assertCorrectRequestAndResponse('/api/2/formats', 'GET', 500);
+        $this->assertCorrectRequestAndResponse('/i18n_formats', 'GET', 500);
     }
 }
