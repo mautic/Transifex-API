@@ -17,12 +17,20 @@ final class Statistics extends ApiConnector
      */
     public function getStatistics(string $resource, string $lang = ''): ResponseInterface
     {
-        $query = ['filter[resource]' => $this->buildResourceString($resource)];
+        $query = [
+            'filter[resource]' => $this->buildResourceString($resource),
+            'filter[project]'  => "o:{$this->config->getOrganization()}:p:{$this->config->getProject()}"
+        ];
 
         if ($lang) {
             $query['filter[language]'] = "l:{$lang}";
         }
 
-        return $this->client->sendRequest($this->createRequest('GET', $this->createUri('resource_language_stats', $query)));
+        return $this->sendRequest(
+            $this->createRequest(
+                'GET',
+                $this->createUri('resource_language_stats', $query)->withQuery(http_build_query($query))
+            )
+        );
     }
 }

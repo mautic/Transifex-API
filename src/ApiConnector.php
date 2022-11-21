@@ -5,6 +5,7 @@ namespace Mautic\Transifex;
 use Mautic\Transifex\Exception\InvalidFileTypeException;
 use Mautic\Transifex\Exception\MissingCredentialsException;
 use Mautic\Transifex\Exception\MissingFileException;
+use Mautic\Transifex\Exception\ResponseException;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
@@ -71,14 +72,9 @@ abstract class ApiConnector
     /**
      * @param string[] $query
      */
-    protected function createUri(string $endpoint, array $query = []): UriInterface
+    protected function createUri(string $endpoint): UriInterface
     {
-        $query = http_build_query(array_merge(
-            ['filter[project]' => "o:{$this->config->getOrganization()}:p:{$this->config->getProject()}"],
-            $query
-        ));
-
-        return $this->uriFactory->createUri("{$this->config->getBaseUri()}/{$endpoint}")->withQuery($query);
+        return $this->uriFactory->createUri("{$this->config->getBaseUri()}/{$endpoint}");
     }
 
     /**
@@ -105,19 +101,44 @@ abstract class ApiConnector
                     \sprintf('The specified file, "%s", does not exist.', $content)
                 );
             }
-
-            $request = $request->withBody($this->streamFactory->createStreamFromFile($content));
         } else {
-            $data = ['content' => $content];
-
-            $request = $request->withBody($this->streamFactory->createStream(\json_encode($data)));
+            $content = \json_encode(['content' => $content]);
         }
 
-        return $this->client->sendRequest($request);
+        $request = $request->withBody($this->streamFactory->createStreamFromFile($content));
+
+        return $this->sendRequest($request);
+    }
+
+    /**
+     * Send a request to the API.
+     *
+     * @throws ResponseException if the response is not successful
+     */
+    protected function sendRequest(RequestInterface $request): ResponseInterface
+    {
+        $response = $this->client->sendRequest($request);
+
+        if ($response->getStatusCode() >= 400) {
+            throw new ResponseException($request, $response);
+        }
+
+        return $response;
     }
 
     protected function buildResourceString(string $resource): string
     {
-        return "o:{$this->config->getOrganization()}:p:{$this->config->getProject()}:r:{$resource}";
+        return "{$this->buildProjectString()}:r:{$resource}";
     }
+
+    protected function buildProjectString(): string
+    {
+        return "o:{$this->config->getOrganization()}:p:{$this->config->getProject()}";
+    }
+
+    protected function isJson($string): bool
+    {
+        json_decode($string);
+        return json_last_error() === JSON_ERROR_NONE;
+     }
 }

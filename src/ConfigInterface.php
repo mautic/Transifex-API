@@ -2,6 +2,9 @@
 
 namespace Mautic\Transifex;
 
+use Mautic\Transifex\Exception\InvalidConfigurationException;
+use Mautic\Transifex\Exception\MissingCredentialsException;
+
 interface ConfigInterface
 {
     public function setBaseUri(string $baseUri): void;
@@ -19,4 +22,10 @@ interface ConfigInterface
     public function setProject(string $project): void;
 
     public function getProject(): string;
+
+    /**
+     * @throws MissingCredentialsException
+     * @throws InvalidConfigurationException
+     */
+    public function validate(): void;
 }
