@@ -34,49 +34,6 @@ $apiResponse = $resources->createResource('my-project', 'Resource 1', 'resource-
 
 If a filename has been provided and the file does not exist, an `\InvalidArgumentException` is thrown.
 
-### Delete a resource
-
-To delete a project's resource, call the `Resources::deleteResource()` method.
-
-This method has two required parameters:
-
-* The slug for the project (string)
-* The slug for the resource (string)
-
-```php
-$apiResponse = $resources->deleteResource('my-project', 'resource-1');
-```
-
-### Get information about a resource
-
-To get information about a resource, call the `Resources::getResource()` method.
-
-This method has two required parameters:
-
-* The slug for the project (string)
-* The slug for the resource (string)
-
-This method also has one additional optional parameter:
-
-* A flag to retrieve additional project details (boolean, defaults to false)
-
-```php
-$apiResponse = $resources->getResource('my-project', 'resource-1');
-```
-
-### Get a resource's contents
-
-To get the resource's contents, call the `Resources::getResourceContent()` method.
-
-This method has two required parameters:
-
-* The slug for the project (string)
-* The slug for the resource (string)
-
-```php
-$apiResponse = $resources->getResourceContent('my-project', 'resource-1');
-```
-
 ### Get the list of the project's resources
 
 To get the list of of the project's resources, call the `Resources::getResources()` method.

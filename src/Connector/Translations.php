@@ -29,23 +29,23 @@ final class Translations extends ApiConnector
         $uri      = $this->createUri($endpoint);
         $body     = <<<EOT
 {
-     "data": {
-          "relationships": {
-               "language": {
-                    "data": {
-                        "type": "languages",
-                        "id": "l:{$lang}"
-                    }
-               },
-               "resource": {
-                    "data": {
-                        "type": "resources",
-                        "id": "{$this->buildResourceString($resource)}"
-                    }
-               }
-          },
-          "type": "{$endpoint}"
-     }
+    "data": {
+        "relationships": {
+            "language": {
+                 "data": {
+                    "type": "languages",
+                    "id": "l:{$lang}"
+                }
+            },
+            "resource": {
+                "data": {
+                    "type": "resources",
+                    "id": "{$this->buildResourceString($resource)}"
+                }
+            }
+        },
+        "type": "{$endpoint}"
+    }
 }
 EOT;
         $request  = $this->createRequest('POST', $uri);
@@ -92,19 +92,5 @@ EOT;
         }
 
         return $body;
-    }
-
-    public function updateTranslation(
-        string $project,
-        string $resource,
-        string $lang,
-        string $content,
-        string $type = 'string'
-    ): ResponseInterface {
-        return $this->updateResource(
-            $this->createUri("/api/2/project/$project/resource/$resource/translation/$lang"),
-            $content,
-            $type
-        );
     }
 }

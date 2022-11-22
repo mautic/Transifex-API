@@ -78,39 +78,6 @@ abstract class ApiConnector
     }
 
     /**
-     * Update an API endpoint with resource content.
-     *
-     * @param string $content The content of the resource, this can either be a string of data or a file path
-     * @param string $type    The type of content in the $content variable, this should be either string or file
-     *
-     * @throws InvalidFileTypeException
-     * @throws MissingFileException
-     */
-    protected function updateResource(UriInterface $uri, string $content, string $type): ResponseInterface
-    {
-        // Verify the content type is allowed
-        if (!\in_array($type, ['string', 'file'])) {
-            throw new InvalidFileTypeException('The content type must be specified as file or string.');
-        }
-
-        $request = $this->createRequest('PUT', $uri);
-
-        if ($type === 'file') {
-            if (!\file_exists($content)) {
-                throw new MissingFileException(
-                    \sprintf('The specified file, "%s", does not exist.', $content)
-                );
-            }
-        } else {
-            $content = \json_encode(['content' => $content]);
-        }
-
-        $request = $request->withBody($this->streamFactory->createStreamFromFile($content));
-
-        return $this->sendRequest($request);
-    }
-
-    /**
      * Send a request to the API.
      *
      * @throws ResponseException if the response is not successful

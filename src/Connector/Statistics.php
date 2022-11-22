@@ -10,16 +10,11 @@ use Psr\Http\Message\ResponseInterface;
  */
 final class Statistics extends ApiConnector
 {
-    /**
-     * Get statistics on a specified resource.
-     *
-     * @return ResponseInterface
-     */
     public function getStatistics(string $resource, string $lang = ''): ResponseInterface
     {
         $query = [
             'filter[resource]' => $this->buildResourceString($resource),
-            'filter[project]'  => "o:{$this->config->getOrganization()}:p:{$this->config->getProject()}"
+            'filter[project]'  => $this->buildProjectString()
         ];
 
         if ($lang) {
