@@ -14,8 +14,15 @@ use SplQueue;
  * @see https://developers.transifex.com/reference/post_resource-translations-async-downloads
  * @see https://developers.transifex.com/reference/api-asynchronous-processing
  */
-final class Translations extends ApiConnector
+final class Translations
 {
+    private ApiConnector $apiConnector;
+
+    public function __construct(ApiConnector $apiConnector)
+    {
+        $this->apiConnector = $apiConnector;
+    }
+
     public function getDownloadDTO(string $resource, string $language, string $filePath): DownloadDTO
     {
         $response = json_decode((string) $this->getDownloadAsyncResponse($resource, $language)->getBody(), true);
@@ -26,7 +33,7 @@ final class Translations extends ApiConnector
     public function getDownloadAsyncResponse(string $resource, string $lang): ResponseInterface
     {
         $endpoint = 'resource_translations_async_downloads';
-        $uri      = $this->createUri($endpoint);
+        $uri      = $this->apiConnector->createUri($endpoint);
         $body     = <<<EOT
 {
     "data": {
@@ -40,7 +47,7 @@ final class Translations extends ApiConnector
             "resource": {
                 "data": {
                     "type": "resources",
-                    "id": "{$this->buildResourceString($resource)}"
+                    "id": "{$this->apiConnector->buildResourceString($resource)}"
                 }
             }
         },

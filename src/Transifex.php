@@ -3,33 +3,43 @@
 namespace Mautic\Transifex;
 
 use Mautic\Transifex\Exception\InvalidConfigurationException;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Http\Message\UriFactoryInterface;
 
 /**
  * Base class for interacting with the Transifex API.
  */
 final class Transifex implements TransifexInterface
 {
-    private FactoryInterface $apiFactory;
+    private ClientInterface $client;
+    private RequestFactoryInterface $requestFactory;
+    private StreamFactoryInterface $streamFactory;
+    private UriFactoryInterface $uriFactory;
     private ConfigInterface $config;
 
     /**
      * @throws InvalidConfigurationException
      */
-    public function __construct(FactoryInterface $apiFactory, ConfigInterface $config)
-    {
+    public function __construct(
+        ClientInterface $client,
+        RequestFactoryInterface $requestFactory,
+        StreamFactoryInterface $streamFactory,
+        UriFactoryInterface $uriFactory,
+        ConfigInterface $config
+    ) {
         $config->validate();
 
-        $this->apiFactory = $apiFactory;
-        $this->config     = $config;
+        $this->client         = $client;
+        $this->requestFactory = $requestFactory;
+        $this->streamFactory  = $streamFactory;
+        $this->uriFactory     = $uriFactory;
+        $this->config         = $config;
     }
 
-    public function get(string $connectorFQCN): ApiConnector
+    public function getConnector(string $connectorFQCN)
     {
-        return $this->apiFactory->createApiConnector($connectorFQCN, $this->config);
-    }
-
-    public function getConfig() : ConfigInterface
-    {
-        return $this->config;
+        return new $connectorFQCN(new ApiConnector($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config));
     }
 }

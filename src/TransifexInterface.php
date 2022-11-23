@@ -18,7 +18,5 @@ interface TransifexInterface
      * 
      * @throws Exception\UnknownApiConnectorException
      */
-    public function get(string $connectorFQCN): ApiConnector;
-
-    public function getConfig(): ConfigInterface;
+    public function getConnector(string $connectorFQCN);
 }
