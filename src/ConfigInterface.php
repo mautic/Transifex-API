@@ -7,6 +7,11 @@ use Mautic\Transifex\Exception\MissingCredentialsException;
 
 interface ConfigInterface
 {
+    /**
+     * Loads the config values from environment variables.
+     */
+    public static function fromEnv(): self;
+
     public function setBaseUri(string $baseUri): void;
 
     public function getBaseUri(): string;

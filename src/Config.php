@@ -12,6 +12,17 @@ final class Config implements ConfigInterface
     private string $organization;
     private string $project;
 
+    public static function fromEnv(): self
+    {
+        $config = new self();
+
+        $config->setApiToken(getenv('TRANSIFEX_API_TOKEN'));
+        $config->setOrganization(getenv('TRANSIFEX_ORGANIZATION'));
+        $config->setProject(getenv('TRANSIFEX_PROJECT'));
+
+        return $config;
+    }
+
     public function setBaseUri(string $baseUri): void
     {
         $this->baseUri = $baseUri;
