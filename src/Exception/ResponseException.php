@@ -18,9 +18,8 @@ class ResponseException extends \RuntimeException implements TransifexException
         $this->request  = $request;
         $this->response = $response;
 
-        $body    = json_decode($response->getBody()->getContents(), true);
-        $message = $response->getReasonPhrase() ?? $body['errors'][0]['message'] ?? 'Unknown error';
-
+        $message = "Request to {$request->getUri()}: {$request->getBody()->__toString()} failed with response {$response->getStatusCode()}: {$response->getBody()->getContents()}";
+    
         parent::__construct($message, $response->getStatusCode());
     }
 
