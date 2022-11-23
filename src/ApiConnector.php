@@ -2,7 +2,9 @@
 
 namespace Mautic\Transifex;
 
+use Mautic\Transifex\Promise;
 use Mautic\Transifex\Exception\MissingCredentialsException;
+use Mautic\Transifex\Exception\NotReadyException;
 use Mautic\Transifex\Exception\ResponseException;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
@@ -12,6 +14,7 @@ use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UriFactoryInterface;
 use Psr\Http\Message\UriInterface;
+use SplQueue;
 
 final class ApiConnector
 {
@@ -53,7 +56,7 @@ final class ApiConnector
 
     public function createUri(string $endpoint): UriInterface
     {
-        if (substr($endpoint, 0, strlen($this->config->getBaseUri())) === $this->config->getBaseUri()) {
+        if (substr($endpoint, 0, 8) === 'https://') {
             $link = $endpoint;
         } else {
             $link = "{$this->config->getBaseUri()}/{$endpoint}";
@@ -91,6 +94,69 @@ final class ApiConnector
     public function buildProjectString(): string
     {
         return "o:{$this->config->getOrganization()}:p:{$this->config->getProject()}";
+    }
+
+    /**
+     * Helper method to create a Promise for further processing.
+     */
+    public function createPromise(ResponseInterface $response): Promise
+    {
+        $body = json_decode($response->getBody()->__toString(), true);
+
+        return new Promise($body['data']['id'], $body['data']['links']['self']);
+    }
+
+    /**
+     * @param SplQueue<Promise> $promises
+     * @param callable(ResponseInterface, Promise): void $onSuccess
+     * @param callable(ResponseException, Promise): void $onError
+     */
+    public function fulfillPromises(SplQueue $promises, callable $onSuccess, callable $onError): void
+    {
+        $notReady = new SplQueue();
+
+        while (!$promises->isEmpty()) {
+            /** @var Promise $promise */
+            $promise = $promises->dequeue();
+
+            try {
+                $onSuccess($this->getPromiseStatus($promise), $promise);
+            } catch (NotReadyException $notReadyException) {
+                $notReady->enqueue($promise);
+            } catch (ResponseException $responseException) {
+                $onError($responseException, $promise);
+            }
+        }
+
+        if (!$notReady->isEmpty()) {
+            usleep(500000);
+            $this->fulfillPromises($notReady, $onSuccess, $onError);
+        }
+    }
+
+    public function getPromiseStatus(Promise $promise): ResponseInterface
+    {
+        $request  = $this->createRequest('GET', $this->createUri($promise->getCheckLink()));
+        $response = $this->sendRequest($request);
+
+        if ($response->getStatusCode() === 303) {
+            $request  = $this->createRequest('GET', $this->createUri($response->getHeader('location')[0]));
+            $response = $this->sendRequest($request);
+        }
+
+        $body   = $response->getBody()->__toString();
+        $data   = json_decode($body, true);
+        $isJson = json_last_error() === JSON_ERROR_NONE;
+
+        if ($isJson && isset($data['data']['attributes']['status'])) {
+            if (in_array($data['data']['attributes']['status'], ['pending', 'processing'])) {
+                throw new NotReadyException($request, $response);
+            } else if (in_array($data['data']['attributes']['status'], ['failed'])) {
+                throw new ResponseException($request, $response);
+            }
+        }
+
+        return $response;
     }
 
     /**

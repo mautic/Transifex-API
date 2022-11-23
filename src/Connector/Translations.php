@@ -3,17 +3,8 @@
 namespace Mautic\Transifex\Connector;
 
 use Mautic\Transifex\ApiConnector;
-use Mautic\Transifex\DTO\DownloadContentDTO;
-use Mautic\Transifex\DTO\DownloadDTO;
-use Mautic\Transifex\Exception\NotReadyException;
-use Mautic\Transifex\Exception\ResponseException;
 use Psr\Http\Message\ResponseInterface;
-use SplQueue;
 
-/**
- * @see https://developers.transifex.com/reference/post_resource-translations-async-downloads
- * @see https://developers.transifex.com/reference/api-asynchronous-processing
- */
 final class Translations
 {
     private ApiConnector $apiConnector;
@@ -23,14 +14,50 @@ final class Translations
         $this->apiConnector = $apiConnector;
     }
 
-    public function getDownloadDTO(string $resource, string $language, string $filePath): DownloadDTO
+    /**
+     * @see https://developers.transifex.com/reference/post_resource-translations-async-uploads
+     */
+    public function upload(string $resource, string $language, string $content): ResponseInterface
     {
-        $response = json_decode((string) $this->getDownloadAsyncResponse($resource, $language)->getBody(), true);
+        $endpoint = 'resource_translations_async_uploads';
+        $uri      = $this->apiConnector->createUri($endpoint);
+        $content  = base64_encode($content);
+        $body     = <<<EOT
+{
+    "data": {
+            "attributes": {
+                "content": "{$content}",
+                "content_encoding": "base64",
+                "file_type": "default"
+            },
+            "relationships": {
+                "language": {
+                    "data": {
+                        "type": "languages",
+                        "id": "l:{$language}"
+                    }
+                },
+                "resource": {
+                    "data": {
+                        "type": "resources",
+                        "id": "{$this->apiConnector->buildResourceString($resource)}"
+                    }
+                }
+            },
+            "type": "{$endpoint}"
+    }
+}
+EOT;
+        $request = $this->apiConnector->createRequest('POST', $uri);
+        $request = $request->withBody($this->apiConnector->createStream($body));
 
-        return new DownloadDTO($response['data']['id'], $language, $resource, $filePath);
+        return $this->apiConnector->sendRequest($request);
     }
 
-    public function getDownloadAsyncResponse(string $resource, string $lang): ResponseInterface
+    /**
+     * @see https://developers.transifex.com/reference/post_resource-translations-async-downloads
+     */
+    public function download(string $resource, string $language): ResponseInterface
     {
         $endpoint = 'resource_translations_async_downloads';
         $uri      = $this->apiConnector->createUri($endpoint);
@@ -41,7 +68,7 @@ final class Translations
             "language": {
                  "data": {
                     "type": "languages",
-                    "id": "l:{$lang}"
+                    "id": "l:{$language}"
                 }
             },
             "resource": {
@@ -55,49 +82,9 @@ final class Translations
     }
 }
 EOT;
-        $request  = $this->createRequest('POST', $uri);
-        $request  = $request->withBody($this->streamFactory->createStream($body));
+        $request = $this->apiConnector->createRequest('POST', $uri);
+        $request = $request->withBody($this->apiConnector->createStream($body));
 
-        return $this->sendRequest($request);
-    }
-
-    /**
-     * @param SplQueue<DownloadDTO> $donwloadIds
-     */
-    public function downloadTranslations(SplQueue $donwloadIds, callable $onDownloadSuccess): void
-    {
-        $notReadyIds = new SplQueue();
-
-        while (!$donwloadIds->isEmpty()) {
-            /** @var DownloadDTO $downloadDto */
-            $downloadDto = $donwloadIds->dequeue();
-
-            try {
-                $onDownloadSuccess(new DownloadContentDTO($downloadDto, $this->getTranslationContentById($downloadDto)));
-            } catch (NotReadyException $notReadyException) {
-                $notReadyIds->enqueue($downloadDto);
-            }
-        }
-
-        if (!$notReadyIds->isEmpty()) {
-            usleep(500000);
-            $this->downloadTranslations($notReadyIds, $onDownloadSuccess);
-        }
-    }
-
-    public function getTranslationContentById(DownloadDTO $downloadDto): string
-    {
-        $request  = $this->createRequest('GET', $this->createUri("resource_translations_async_downloads/{$downloadDto->getId()}"));
-        $response = $this->sendRequest($request);
-        $body     = $response->getBody()->getContents();
-
-        if ($this->isJson($body) && !isset($response['status'])) {
-            if (in_array(['pending', 'processing'], $response['status'])) {
-                throw new NotReadyException($request, $response);
-            }
-            throw new ResponseException($request, $response);
-        }
-
-        return $body;
+        return $this->apiConnector->sendRequest($request);
     }
 }

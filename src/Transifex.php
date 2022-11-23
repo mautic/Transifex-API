@@ -18,6 +18,7 @@ final class Transifex implements TransifexInterface
     private StreamFactoryInterface $streamFactory;
     private UriFactoryInterface $uriFactory;
     private ConfigInterface $config;
+    private ApiConnector $apiConnector;
 
     /**
      * @throws InvalidConfigurationException
@@ -36,10 +37,16 @@ final class Transifex implements TransifexInterface
         $this->streamFactory  = $streamFactory;
         $this->uriFactory     = $uriFactory;
         $this->config         = $config;
+        $this->apiConnector   = new ApiConnector($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config);
     }
 
     public function getConnector(string $connectorFQCN)
     {
-        return new $connectorFQCN(new ApiConnector($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config));
+        return new $connectorFQCN($this->apiConnector);
+    }
+
+    public function getApiConnector(): ApiConnector
+    {
+        return $this->apiConnector;
     }
 }

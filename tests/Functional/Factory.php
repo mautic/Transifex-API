@@ -8,8 +8,6 @@ use Http\Factory\Guzzle\StreamFactory;
 use Http\Factory\Guzzle\UriFactory;
 use Mautic\Transifex\Config;
 use Mautic\Transifex\Transifex;
-use Mautic\Transifex\Connector\Resources;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Creates the Transifex object with Guzzle client and factories.

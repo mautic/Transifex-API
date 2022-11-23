@@ -3,13 +3,7 @@
 namespace Mautic\Transifex\Connector;
 
 use Mautic\Transifex\ApiConnector;
-use Mautic\Transifex\DTO\PromiseDTO;
-use Mautic\Transifex\Exception\InvalidFileTypeException;
-use Mautic\Transifex\Exception\MissingFileException;
-use Mautic\Transifex\Exception\NotReadyException;
-use Mautic\Transifex\Exception\ResponseException;
 use Psr\Http\Message\ResponseInterface;
-use SplQueue;
 
 /**
  * @link https://developers.transifex.com/reference/post_resources
@@ -126,75 +120,6 @@ EOT;
         $request = $request->withBody($this->apiConnector->createStream($body));
 
         return $this->apiConnector->sendRequest($request);
-    }
-
-    /**
-     * Helper method to create a queue of Promisses for further processing.
-     *
-     * @return SplQueue<PromiseDTO>
-     */
-    public function getPromisesFromResponse(ResponseInterface $response): SplQueue
-    {
-        $queue       = new SplQueue();
-        $body        = json_decode($response->getBody()->__toString(), true);
-        $hasMultiple = isset($body['data'][0]);
-
-        if ($hasMultiple) {
-            foreach ($body['data'] as $data) {
-                $queue->enqueue(new PromiseDTO($data['id'], $data['links']['self']));
-            }
-        } else {
-            $queue->enqueue(new PromiseDTO($body['data']['id'], $body['data']['links']['self']));
-        }
-
-        return $queue;
-    }
-
-    /**
-     * @param SplQueue<PromiseDTO> $promises
-     * @param callable(PromiseDTO, ResponseInterface): void $onSuccess
-     * @param callable(PromiseDTO, ResponseException): void $onError
-     */
-    public function fulfillPromises(SplQueue $promises, callable $onSuccess, callable $onError): void
-    {
-        $notReady = new SplQueue();
-
-        while (!$promises->isEmpty()) {
-            /** @var PromiseDTO $promise */
-            $promise = $promises->dequeue();
-
-            try {
-                $onSuccess($promise, $this->getPromiseStatus($promise));
-            } catch (NotReadyException $notReadyException) {
-                $notReady->enqueue($promise);
-            } catch (ResponseException $responseException) {
-                $onError($promise, $responseException);
-            }
-        }
-
-        if (!$notReady->isEmpty()) {
-            usleep(500000);
-            $this->fulfillPromises($notReady, $onSuccess, $onError);
-        }
-    }
-
-    public function getPromiseStatus(PromiseDTO $promise): ResponseInterface
-    {
-        $request  = $this->apiConnector->createRequest('GET', $this->apiConnector->createUri($promise->getCheckLink()));
-        $response = $this->apiConnector->sendRequest($request);
-        $body     = $response->getBody()->__toString();
-        $data     = json_decode($body, true);
-        $isJson   = json_last_error() === JSON_ERROR_NONE;
-
-        if ($isJson && isset($data['data']['attributes']['status'])) {
-            if (in_array($data['data']['attributes']['status'], ['pending', 'processing'])) {
-                throw new NotReadyException($request, $response);
-            } else if (in_array($data['data']['attributes']['status'], ['failed'])) {
-                throw new ResponseException($request, $response);
-            }
-        }
-
-        return $response;
     }
 
     /**
