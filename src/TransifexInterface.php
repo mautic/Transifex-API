@@ -4,7 +4,7 @@ namespace Mautic\Transifex;
 
 /**
  * Interface defining a Transifex API client.
- * 
+ *
  * @see https://developers.transifex.com/reference/api-introduction
  */
 interface TransifexInterface
@@ -13,11 +13,11 @@ interface TransifexInterface
      * Factory method to fetch speicific API objects.
      *
      * @template T of ApiConnector
-     * 
+     *
      * @param class-string<T>&string $connectorFQCN Name of the API object to retrieve
-     * 
+     *
      * @return T
-     * 
+     *
      * @throws Exception\UnknownApiConnectorException
      */
     public function getConnector(string $connectorFQCN);

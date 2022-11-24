@@ -31,7 +31,7 @@ final class Statistics
         return $this->apiConnector->sendRequest(
             $this->apiConnector->createRequest(
                 'GET',
-                $this->apiConnector->createUri('resource_language_stats', $query)->withQuery(http_build_query($query))
+                $this->apiConnector->createUri('resource_language_stats', $query)->withQuery(\http_build_query($query))
             )
         );
     }

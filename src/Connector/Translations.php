@@ -21,7 +21,7 @@ final class Translations
     {
         $endpoint = 'resource_translations_async_uploads';
         $uri      = $this->apiConnector->createUri($endpoint);
-        $content  = base64_encode($content);
+        $content  = \base64_encode($content);
         $body     = <<<EOT
 {
     "data": {

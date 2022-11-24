@@ -72,7 +72,7 @@ EOT;
      */
     public function getAll(): ResponseInterface
     {
-        $query = http_build_query(['filter[project]' => $this->apiConnector->buildProjectString()]);
+        $query = \http_build_query(['filter[project]' => $this->apiConnector->buildProjectString()]);
 
         return $this->apiConnector->sendRequest($this->apiConnector->createRequest('GET', $this->apiConnector->createUri('resources')->withQuery($query)));
     }
@@ -82,7 +82,7 @@ EOT;
      */
     public function getContent(string $resource): ResponseInterface
     {
-        $query = http_build_query(['filter[resource]' => $this->apiConnector->buildResourceString($resource)]);
+        $query = \http_build_query(['filter[resource]' => $this->apiConnector->buildResourceString($resource)]);
 
         return $this->apiConnector->sendRequest($this->apiConnector->createRequest('GET', $this->apiConnector->createUri('resource_strings')->withQuery($query)));
     }
@@ -94,7 +94,7 @@ EOT;
     {
         $endpoint             = 'resource_strings_async_uploads';
         $uri                  = $this->apiConnector->createUri($endpoint);
-        $content              = base64_encode($content);
+        $content              = \base64_encode($content);
         $replaceEditedStrings = $replaceEditedStrings ? 'true' : 'false';
         $body                 = <<<EOT
 {

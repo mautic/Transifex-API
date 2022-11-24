@@ -2,7 +2,6 @@
 
 namespace Mautic\Transifex;
 
-use Mautic\Transifex\Promise;
 use Mautic\Transifex\Exception\MissingCredentialsException;
 use Mautic\Transifex\Exception\NotReadyException;
 use Mautic\Transifex\Exception\ResponseException;
@@ -18,11 +17,11 @@ use SplQueue;
 
 final class ApiConnector
 {
-    protected ClientInterface $client;
-    protected RequestFactoryInterface $requestFactory;
-    protected StreamFactoryInterface $streamFactory;
-    protected UriFactoryInterface $uriFactory;
-    protected ConfigInterface $config;
+    private ClientInterface $client;
+    private RequestFactoryInterface $requestFactory;
+    private StreamFactoryInterface $streamFactory;
+    private UriFactoryInterface $uriFactory;
+    private ConfigInterface $config;
 
     public function __construct(
         ClientInterface $client,
@@ -56,7 +55,7 @@ final class ApiConnector
 
     public function createUri(string $endpoint): UriInterface
     {
-        if (substr($endpoint, 0, 8) === 'https://') {
+        if (\substr($endpoint, 0, 8) === 'https://') {
             $link = $endpoint;
         } else {
             $link = "{$this->config->getBaseUri()}/{$endpoint}";
@@ -101,13 +100,13 @@ final class ApiConnector
      */
     public function createPromise(ResponseInterface $response): Promise
     {
-        $body = json_decode($response->getBody()->__toString(), true);
+        $body = \json_decode($response->getBody()->__toString(), true);
 
         return new Promise($body['data']['id'], $body['data']['links']['self']);
     }
 
     /**
-     * @param SplQueue<Promise> $promises
+     * @param SplQueue<Promise>                          $promises
      * @param callable(ResponseInterface, Promise): void $onSuccess
      * @param callable(ResponseException, Promise): void $onError
      */
@@ -129,7 +128,7 @@ final class ApiConnector
         }
 
         if (!$notReady->isEmpty()) {
-            usleep(500000);
+            \usleep(500000);
             $this->fulfillPromises($notReady, $onSuccess, $onError);
         }
     }
@@ -145,13 +144,15 @@ final class ApiConnector
         }
 
         $body   = $response->getBody()->__toString();
-        $data   = json_decode($body, true);
-        $isJson = json_last_error() === JSON_ERROR_NONE;
+        $data   = \json_decode($body, true);
+        $isJson = \json_last_error() === \JSON_ERROR_NONE;
 
         if ($isJson && isset($data['data']['attributes']['status'])) {
-            if (in_array($data['data']['attributes']['status'], ['pending', 'processing'])) {
+            if (\in_array($data['data']['attributes']['status'], ['pending', 'processing'])) {
                 throw new NotReadyException($request, $response);
-            } else if (in_array($data['data']['attributes']['status'], ['failed'])) {
+            }
+
+            if (\in_array($data['data']['attributes']['status'], ['failed'])) {
                 throw new ResponseException($request, $response);
             }
         }

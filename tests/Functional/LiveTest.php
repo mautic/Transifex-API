@@ -33,7 +33,7 @@ final class LiveTest extends TestCase
 
         // Create a resource
         $response = $resources->create(self::RESOURCE_NAME, self::RESOURCE_SLUG, 'INI');
-        $body     = json_decode($response->getBody()->__toString(), true);
+        $body     = \json_decode($response->getBody()->__toString(), true);
 
         Assert::assertSame(201, $response->getStatusCode());
         Assert::assertSame(self::RESOURCE_NAME, $body['data']['attributes']['name']);
@@ -42,14 +42,14 @@ final class LiveTest extends TestCase
 
         // Get the resources
         $response = $resources->getAll();
-        $body     = json_decode($response->getBody()->__toString(), true);
+        $body     = \json_decode($response->getBody()->__toString(), true);
         Assert::assertSame(200, $response->getStatusCode());
         Assert::assertCount(1, $body['data'], $response->getBody()->__toString());
         Assert::assertSame(self::RESOURCE_NAME, $body['data'][0]['attributes']['name']);
 
         // Upload a resource content
         $response = $resources->uploadContent(self::RESOURCE_SLUG, "something=\"Something\"\nsomething.else=\"Something Else\"\n");
-        $body     = json_decode($response->getBody()->__toString(), true);
+        $body     = \json_decode($response->getBody()->__toString(), true);
         Assert::assertSame(202, $response->getStatusCode());
         Assert::assertSame('pending', $body['data']['attributes']['status']);
 
@@ -57,7 +57,7 @@ final class LiveTest extends TestCase
         $promises = new SplQueue();
         $promises->enqueue($promise); // In the real world, there would be multiple promises.
 
-        usleep(500000); // Give Transifex a 1/2 second so we make 1 request instead of 2.
+        \usleep(500000); // Give Transifex a 1/2 second so we make 1 request instead of 2.
 
         $successCounter = 0;
 
@@ -69,7 +69,7 @@ final class LiveTest extends TestCase
                 Assert::assertSame(200, $response->getStatusCode());
             },
             function (ResponseException $exception) {
-                $this->fail('Promise could not be fulfilled. '. $exception->getMessage());
+                $this->fail('Promise could not be fulfilled. ' . $exception->getMessage());
             }
         );
 
@@ -77,7 +77,7 @@ final class LiveTest extends TestCase
 
         // Assert that the resource content is actually there.
         $response = $resources->getContent(self::RESOURCE_SLUG);
-        $body     = json_decode($response->getBody()->__toString(), true);
+        $body     = \json_decode($response->getBody()->__toString(), true);
         Assert::assertSame(200, $response->getStatusCode());
         Assert::assertCount(2, $body['data']);
         Assert::assertSame('something', $body['data'][0]['attributes']['key']);
@@ -87,7 +87,7 @@ final class LiveTest extends TestCase
 
         // Upload a translation
         $response = $translations->upload(self::RESOURCE_SLUG, 'cs', "something=\"Něco\"\n");
-        $body     = json_decode($response->getBody()->__toString(), true);
+        $body     = \json_decode($response->getBody()->__toString(), true);
         Assert::assertSame(202, $response->getStatusCode());
         Assert::assertSame('pending', $body['data']['attributes']['status']);
 
@@ -95,7 +95,7 @@ final class LiveTest extends TestCase
         $promises = new SplQueue();
         $promises->enqueue($promise); // In the real world, there would be multiple promises.
 
-        usleep(500000); // Give Transifex a 1/2 second so we make 1 request instead of 2.
+        \usleep(500000); // Give Transifex a 1/2 second so we make 1 request instead of 2.
 
         $successCounter = 0;
 
@@ -107,17 +107,17 @@ final class LiveTest extends TestCase
                 Assert::assertSame(200, $response->getStatusCode());
             },
             function (ResponseException $exception) {
-                $this->fail('Promise could not be fulfilled. '. $exception->getMessage());
+                $this->fail('Promise could not be fulfilled. ' . $exception->getMessage());
             }
         );
 
         Assert::assertSame(1, $successCounter);
 
-        sleep(1); // Give Transifex a second to update the stats.
+        \sleep(1); // Give Transifex a second to update the stats.
 
         // Test the statistics endpoint and that the resource stats are there.
         $response = $statistics->get(self::RESOURCE_SLUG);
-        $body     = json_decode($response->getBody()->__toString(), true);
+        $body     = \json_decode($response->getBody()->__toString(), true);
         Assert::assertSame(200, $response->getStatusCode());
         Assert::assertCount(2, $body['data']);
         Assert::assertSame('l:cs', $body['data'][0]['relationships']['language']['data']['id']);
@@ -127,14 +127,14 @@ final class LiveTest extends TestCase
 
         // Download the translation
         $response = $translations->download(self::RESOURCE_SLUG, 'cs');
-        $body     = json_decode($response->getBody()->__toString(), true);
+        $body     = \json_decode($response->getBody()->__toString(), true);
         Assert::assertSame(202, $response->getStatusCode());
 
         $promise  = $transifex->getApiConnector()->createPromise($response);
         $promises = new SplQueue();
         $promises->enqueue($promise); // In the real world, there would be multiple promises.
 
-        usleep(500000); // Give Transifex a 1/2 second so we make 1 request instead of 2.
+        \usleep(500000); // Give Transifex a 1/2 second so we make 1 request instead of 2.
 
         $successCounter     = 0;
         $translationContent = '';
@@ -148,7 +148,7 @@ final class LiveTest extends TestCase
                 $translationContent = $response->getBody()->__toString();
             },
             function (ResponseException $exception) {
-                $this->fail('Promise could not be fulfilled. '. $exception->getMessage());
+                $this->fail('Promise could not be fulfilled. ' . $exception->getMessage());
             }
         );
 

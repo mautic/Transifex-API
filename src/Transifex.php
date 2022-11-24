@@ -43,7 +43,7 @@ final class Transifex implements TransifexInterface
 
     public function getConnector(string $connectorFQCN)
     {
-        if (!class_exists($connectorFQCN)) {
+        if (!\class_exists($connectorFQCN)) {
             throw new UnknownApiConnectorException("Class for connector {$connectorFQCN} not found");
         }
 

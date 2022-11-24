@@ -5,8 +5,6 @@ namespace Mautic\Transifex\Tests;
 use Mautic\Transifex\ApiConnector;
 use Mautic\Transifex\Connector\Resources;
 use Mautic\Transifex\Exception\UnknownApiConnectorException;
-use Mautic\Transifex\FactoryInterface;
-use Mautic\Transifex\Transifex;
 
 final class TransifexTest extends ApiConnectorTestCase
 {

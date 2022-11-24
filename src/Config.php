@@ -84,7 +84,7 @@ final class Config implements ConfigInterface
 
     private static function getEnv(string $name): ?string
     {
-        $value = getenv($name);
+        $value = \getenv($name);
 
         return (false === $value) ? null : $value;
     }
