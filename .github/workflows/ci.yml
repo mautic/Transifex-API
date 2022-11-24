@@ -33,11 +33,11 @@ jobs:
     - name: Run PHPUnit
       run: |
         if [[ "${{ matrix.php-versions }}" == "7.4" ]]; then
-          composer test -- --coverage-clover=coverage.clover
+          composer test -- --coverage-clover=coverage.clover --testsuite=Unit
           wget https://scrutinizer-ci.com/ocular.phar
           php ocular.phar code-coverage:upload --format=php-clover coverage.clover
         else
-          composer test
+          composer test -- --testsuite=Unit
         fi
 
   misc:

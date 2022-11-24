@@ -16,9 +16,9 @@ final class Config implements ConfigInterface
     {
         $config = new self();
 
-        $config->setApiToken(self::getenv('TRANSIFEX_API_TOKEN'));
-        $config->setOrganization(self::getenv('TRANSIFEX_ORGANIZATION'));
-        $config->setProject(self::getenv('TRANSIFEX_PROJECT'));
+        $config->setApiToken(self::getEnv('TRANSIFEX_API_TOKEN'));
+        $config->setOrganization(self::getEnv('TRANSIFEX_ORGANIZATION'));
+        $config->setProject(self::getEnv('TRANSIFEX_PROJECT'));
 
         return $config;
     }

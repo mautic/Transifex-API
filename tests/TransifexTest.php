@@ -10,23 +10,17 @@ final class TransifexTest extends ApiConnectorTestCase
 {
     public function testGettingAConnectorThatExists(): void
     {
-        $this->assertInstanceOf(
-            Resources::class,
-            $this->transifex->getConnector(Resources::class)
-        );
+        $this->assertInstanceOf(Resources::class, $this->transifex->getConnector(Resources::class));
     }
 
     public function testGettingAConnectorThatDoesNotExist(): void
     {
         $this->expectException(UnknownApiConnectorException::class);
-        $this->transifex->getConnector('unicorn');
+        $this->transifex->getConnector('unicorn'); /* @phpstan-ignore-line this is wrong on purpose to test the exception */
     }
 
     public function testGetApiConnector(): void
     {
-        $this->assertInstanceOf(
-            ApiConnector::class,
-            $this->transifex->getApiConnector(Resources::class)
-        );
+        $this->assertInstanceOf(ApiConnector::class, $this->transifex->getApiConnector());
     }
 }

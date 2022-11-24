@@ -8,6 +8,10 @@
   <testsuites>
     <testsuite name="Unit">
       <directory>tests</directory>
+      <exclude>tests/Functional</exclude>
+    </testsuite>
+    <testsuite name="Functional">
+      <directory>tests/Functional</directory>
     </testsuite>
   </testsuites>
   <php>

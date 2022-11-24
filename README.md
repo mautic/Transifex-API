@@ -225,11 +225,10 @@ $transifex->getApiConnector()->fulfillPromises(
 
 ### Tests
 
-There is one functional test that can run all the covered API requests against an existing Transifex project. It's marked as skipped as it cannot run in the CI. So remove the first line of it to run it locally. 
+There is one functional test that can run all the covered API requests against an existing Transifex project. It needs a configuration to connect to that project. Copy the `phpunit.xml.dist` file and rename it to `phpunit.xml`. This creates an override of the default PHPUNIT configuration. Fill in the organization, project and API token values. The test project must have the `cs` translation available.
 
-It needs a configuration to connect to that project. Copy the `phpunit.xml.dist` file and rename it to `phpunit.xml`. This creates an override of the default PHPUNIT configuration. Fill in the organization, project and API token values. The test project must have the `cs` translation available.
-
-To run the live test execute `composer test -- --filter LiveTest`
+To run the live test execute `composer test -- --testsuite=Functional`
+To run the unit tests execute `composer test -- --testsuite=Unit`
 
 Run the whole test suite: `composer test`
 Run static analysis checks: `composer phpstan`

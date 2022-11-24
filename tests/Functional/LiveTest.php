@@ -21,8 +21,6 @@ final class LiveTest extends TestCase
 
     public function testWorkflow(): void
     {
-        $this->markTestSkipped('This test cannot run in the CI as it makes live API calls. Comment this line to run it locally.');
-
         $transifex = Factory::make();
         $resources = $transifex->getConnector(Resources::class);
         \assert($resources instanceof Resources);

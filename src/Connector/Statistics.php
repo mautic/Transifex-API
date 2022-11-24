@@ -28,11 +28,8 @@ final class Statistics
             $query['filter[language]'] = "l:{$lang}";
         }
 
-        return $this->apiConnector->sendRequest(
-            $this->apiConnector->createRequest(
-                'GET',
-                $this->apiConnector->createUri('resource_language_stats', $query)->withQuery(\http_build_query($query))
-            )
-        );
+        $uri = $this->apiConnector->createUri('resource_language_stats')->withQuery(\http_build_query($query));
+
+        return $this->apiConnector->sendRequest($this->apiConnector->createRequest('GET', $uri));
     }
 }
