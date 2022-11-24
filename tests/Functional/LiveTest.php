@@ -116,7 +116,7 @@ final class LiveTest extends TestCase
         \sleep(1); // Give Transifex a second to update the stats.
 
         // Test the statistics endpoint and that the resource stats are there.
-        $response = $statistics->get(self::RESOURCE_SLUG);
+        $response = $statistics->getLanguageStats(self::RESOURCE_SLUG);
         $body     = \json_decode($response->getBody()->__toString(), true);
         Assert::assertSame(200, $response->getStatusCode());
         Assert::assertCount(2, $body['data']);

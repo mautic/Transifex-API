@@ -17,7 +17,7 @@ final class Statistics
         $this->apiConnector = $apiConnector;
     }
 
-    public function get(string $resource, string $lang = ''): ResponseInterface
+    public function getLanguageStats(string $resource, string $lang = ''): ResponseInterface
     {
         $query = [
             'filter[resource]' => $this->apiConnector->buildResourceString($resource),
