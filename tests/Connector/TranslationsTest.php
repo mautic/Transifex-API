@@ -7,38 +7,66 @@ use Mautic\Transifex\Exception\InvalidFileTypeException;
 use Mautic\Transifex\Exception\MissingFileException;
 use Mautic\Transifex\Tests\ApiConnectorTestCase;
 
-/**
- * Test class for \Mautic\Transifex\Connector\Translations.
- */
 final class TranslationsTest extends ApiConnectorTestCase
 {
-    /**
-     * @testdox getTranslation() returns a Response object indicating a successful API connection
-     */
-    public function testGetTranslation(): void
+    public function testUpload(): void
     {
-        $this->prepareSuccessTest();
-
-        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getTranslation('mautic', 'mautic-transifex', 'en_US', 'default');
-
-        $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/translation/en_US');
-
-        $this->assertSame(
-            'mode=default&file',
-            $this->client->getRequest()->getUri()->getQuery(),
-            'The API request did not include the expected query string.'
-        );
+        $this->prepareSuccessTest(201);
+        $this->transifex->getConnector(Translations::class)->upload('mautic-transifex', 'cs', 'some="translation"');
+        $expectedBody = <<<EOT
+{
+    "data": {
+        "attributes": {
+            "content": "c29tZT0idHJhbnNsYXRpb24i",
+            "content_encoding": "base64",
+            "file_type": "default"
+        },
+        "relationships": {
+            "language": {
+                "data": {
+                    "type": "languages",
+                    "id": "l:cs"
+                }
+            },
+            "resource": {
+                "data": {
+                    "type": "resources",
+                    "id": "o:some-organization:p:some-project:r:mautic-transifex"
+                }
+            }
+        },
+        "type": "resource_translations_async_uploads"
+    }
+}
+EOT;
+        $this->assertCorrectRequestAndResponse('/resource_translations_async_uploads', 'POST', 201, $expectedBody);
     }
 
-    /**
-     * @testdox getTranslation() returns a Response object indicating a failed API connection
-     */
-    public function testGetTranslationFailure(): void
+    public function testDownload(): void
     {
-        $this->prepareFailureTest();
-
-        (new Translations($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getTranslation('mautic', 'mautic-transifex', 'en_US', 'default');
-
-        $this->assertCorrectRequestAndResponse('/api/2/project/mautic/resource/mautic-transifex/translation/en_US', 'GET', 500);
+        $this->prepareSuccessTest(201);
+        $this->transifex->getConnector(Translations::class)->download('mautic-transifex', 'cs');
+        $expectedBody = <<<EOT
+{
+    "data": {
+        "relationships": {
+            "language": {
+                "data": {
+                    "type": "languages",
+                    "id": "l:cs"
+                }
+            },
+            "resource": {
+                "data": {
+                    "type": "resources",
+                    "id": "o:some-organization:p:some-project:r:mautic-transifex"
+                }
+            }
+        },
+        "type": "resource_translations_async_downloads"
+    }
+}
+EOT;
+        $this->assertCorrectRequestAndResponse('/resource_translations_async_downloads', 'POST', 201, $expectedBody);
     }
 }

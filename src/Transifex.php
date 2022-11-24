@@ -3,6 +3,7 @@
 namespace Mautic\Transifex;
 
 use Mautic\Transifex\Exception\InvalidConfigurationException;
+use Mautic\Transifex\Exception\UnknownApiConnectorException;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -42,6 +43,10 @@ final class Transifex implements TransifexInterface
 
     public function getConnector(string $connectorFQCN)
     {
+        if (!class_exists($connectorFQCN)) {
+            throw new UnknownApiConnectorException("Class for connector {$connectorFQCN} not found");
+        }
+
         return new $connectorFQCN($this->apiConnector);
     }
 

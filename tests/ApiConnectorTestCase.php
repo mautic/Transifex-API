@@ -9,6 +9,7 @@ use Http\Factory\Guzzle\UriFactory;
 use Mautic\Transifex\Config;
 use Mautic\Transifex\ConfigInterface;
 use Mautic\Transifex\Tests\Client\TransifexTestClient;
+use Mautic\Transifex\Transifex;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -20,45 +21,15 @@ use Psr\Http\Message\UriFactoryInterface;
 abstract class ApiConnectorTestCase extends TestCase
 {
     protected ConfigInterface $config;
+    protected TransifexTestClient $client;
+    protected RequestFactoryInterface $requestFactory;
+    protected StreamFactoryInterface $streamFactory;
+    protected UriFactoryInterface $uriFactory;
+    protected Transifex $transifex;
+    protected array $historyContainer = [];
+    protected string $sampleString = '{"a":1,"b":2,"c":3,"d":4,"e":5}';
+    protected string $errorString = '{"message": "Generic Error"}';
 
-    /**
-     * @var TransifexTestClient
-     */
-    protected $client;
-
-    /**
-     * @var RequestFactoryInterface
-     */
-    protected $requestFactory;
-
-    /**
-     * @var StreamFactoryInterface
-     */
-    protected $streamFactory;
-
-    /**
-     * @var UriFactoryInterface
-     */
-    protected $uriFactory;
-
-    /**
-     * @var array
-     */
-    protected $historyContainer = [];
-
-    /**
-     * @var string
-     */
-    protected $sampleString = '{"a":1,"b":2,"c":3,"d":4,"e":5}';
-
-    /**
-     * @var string
-     */
-    protected $errorString = '{"message": "Generic Error"}';
-
-    /**
-     * {@inheritdoc}
-     */
     protected function setUp(): void
     {
         $this->client         = new TransifexTestClient();
@@ -66,31 +37,27 @@ abstract class ApiConnectorTestCase extends TestCase
         $this->streamFactory  = new StreamFactory();
         $this->uriFactory     = new UriFactory();
         $this->config         = new Config();
+
         $this->config->setApiToken('some-api-token');
         $this->config->setOrganization('some-organization');
         $this->config->setProject('some-project');
+    
+        $this->transifex = new Transifex($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config);
     }
 
     /**
      * Asserts the request and response are in the intended state.
-     *
-     * @param string $path   The expected URI path
-     * @param string $method The expected HTTP method
-     * @param int    $code   The expected HTTP code
      */
-    public function assertCorrectRequestAndResponse(string $path, string $method = 'GET', int $code = 200): void
+    public function assertCorrectRequestAndResponse(string $path, string $method = 'GET', int $code = 200, string $body = ''): void
     {
         static::assertCorrectRequestMethod($method, $this->client->getRequest()->getMethod());
         static::assertCorrectRequestPath($path, $this->client->getRequest()->getUri()->getPath());
         static::assertCorrectResponseCode($code, $this->client->getResponse()->getStatusCode());
+        static::assertSame($body, $this->client->getRequest()->getBody()->__toString());
     }
 
     /**
      * Asserts that a request used the intended method
-     *
-     * @param string $expected The expected request method
-     * @param string $actual   The actual request method
-     * @param string $message  Error message for the test
      */
     public static function assertCorrectRequestMethod(
         string $expected,
@@ -102,10 +69,6 @@ abstract class ApiConnectorTestCase extends TestCase
 
     /**
      * Asserts that a request connected to the correct path
-     *
-     * @param string $expected The expected request path
-     * @param string $actual   The actual request path
-     * @param string $message  Error message for the test
      */
     public static function assertCorrectRequestPath(
         string $expected,
@@ -117,10 +80,6 @@ abstract class ApiConnectorTestCase extends TestCase
 
     /**
      * Asserts that a response has the correct HTTP status code
-     *
-     * @param int    $expected The expected response code
-     * @param int    $actual   The actual response code
-     * @param string $message  Error message for the test
      */
     public static function assertCorrectResponseCode(
         int $expected,

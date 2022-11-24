@@ -25,29 +25,29 @@ final class Resources
         $endpoint = 'resources';
         $uri      = $this->apiConnector->createUri($endpoint);
         $body     = <<<EOT
-    {
-        "data": {
-            "attributes": {
-                "name": "{$name}",
-                "slug": "{$slug}"
-            },
-            "relationships": {
-                "i18n_format": {
-                    "data": {
-                        "type": "i18n_formats",
-                        "id": "{$fileType}"
-                    }
-                },
-                "project": {
-                    "data": {
-                        "type": "projects",
-                        "id": "{$this->apiConnector->buildProjectString()}"
-                    }
+{
+    "data": {
+        "attributes": {
+            "name": "{$name}",
+            "slug": "{$slug}"
+        },
+        "relationships": {
+            "i18n_format": {
+                "data": {
+                    "type": "i18n_formats",
+                    "id": "{$fileType}"
                 }
             },
-            "type": "{$endpoint}"
-        }
+            "project": {
+                "data": {
+                    "type": "projects",
+                    "id": "{$this->apiConnector->buildProjectString()}"
+                }
+            }
+        },
+        "type": "{$endpoint}"
     }
+}
 EOT;
         $request = $this->apiConnector->createRequest('POST', $uri);
         $request = $request->withBody($this->apiConnector->createStream($body));

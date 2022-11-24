@@ -3,66 +3,32 @@
 namespace Mautic\Transifex\Tests;
 
 use Mautic\Transifex\ApiConnector;
+use Mautic\Transifex\Connector\Resources;
+use Mautic\Transifex\Exception\UnknownApiConnectorException;
 use Mautic\Transifex\FactoryInterface;
 use Mautic\Transifex\Transifex;
-use PHPUnit\Framework\MockObject\MockObject;
-use PHPUnit\Framework\TestCase;
 
-/**
- * Test class for \Mautic\Transifex\Transifex.
- */
-final class TransifexTest extends TestCase
+final class TransifexTest extends ApiConnectorTestCase
 {
-    /**
-     * @var MockObject|FactoryInterface
-     */
-    private $apiFactory;
-
-    /**
-     * @var array
-     */
-    private $options;
-
-    /**
-     * @var Transifex
-     */
-    private $object;
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function setUp(): void
+    public function testGettingAConnectorThatExists(): void
     {
-        $this->apiFactory = $this->createMock(FactoryInterface::class);
-        $this->options    = ['api.username' => 'test', 'api.password' => 'test'];
-        $this->object     = new Transifex($this->apiFactory, $this->options);
-    }
-
-    /**
-     * @testdox get() returns an API connector
-     */
-    public function testGetFormats()
-    {
-        $this->apiFactory->expects($this->once())
-            ->method('createApiConnector')
-            ->willReturn($this->createMock(ApiConnector::class));
-
         $this->assertInstanceOf(
-            ApiConnector::class,
-            $this->object->get('formats')
+            Resources::class,
+            $this->transifex->getConnector(Resources::class)
         );
     }
 
-    /**
-     * @testdox getOption() and setOption() correctly manage the object's options
-     */
-    public function testSetAndGetOption()
+    public function testGettingAConnectorThatDoesNotExist(): void
     {
-        $this->object->setOption('api.url', 'https://example.com/test');
+        $this->expectException(UnknownApiConnectorException::class);
+        $this->transifex->getConnector('unicorn');
+    }
 
-        $this->assertSame(
-            $this->object->getOption('api.url'),
-            'https://example.com/test'
+    public function testGetApiConnector(): void
+    {
+        $this->assertInstanceOf(
+            ApiConnector::class,
+            $this->transifex->getApiConnector(Resources::class)
         );
     }
 }

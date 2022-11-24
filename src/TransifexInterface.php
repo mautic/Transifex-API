@@ -14,7 +14,7 @@ interface TransifexInterface
      *
      * @template T of ApiConnector
      * 
-     * @param class-string<T> $connectorFQCN Name of the API object to retrieve
+     * @param class-string<T>&string $connectorFQCN Name of the API object to retrieve
      * 
      * @return T
      * 

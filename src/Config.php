@@ -8,17 +8,17 @@ use Mautic\Transifex\Exception\MissingCredentialsException;
 final class Config implements ConfigInterface
 {
     private string $baseUri = 'https://rest.api.transifex.com';
-    private string $apiToken;
-    private string $organization;
-    private string $project;
+    private ?string $apiToken;
+    private ?string $organization;
+    private ?string $project;
 
     public static function fromEnv(): self
     {
         $config = new self();
 
-        $config->setApiToken(getenv('TRANSIFEX_API_TOKEN'));
-        $config->setOrganization(getenv('TRANSIFEX_ORGANIZATION'));
-        $config->setProject(getenv('TRANSIFEX_PROJECT'));
+        $config->setApiToken(self::getenv('TRANSIFEX_API_TOKEN'));
+        $config->setOrganization(self::getenv('TRANSIFEX_ORGANIZATION'));
+        $config->setProject(self::getenv('TRANSIFEX_PROJECT'));
 
         return $config;
     }
@@ -33,32 +33,32 @@ final class Config implements ConfigInterface
         return $this->baseUri;
     }
 
-    public function setApiToken(string $apiToken): void
+    public function setApiToken(?string $apiToken): void
     {
         $this->apiToken = $apiToken;
     }
 
-    public function getApiToken(): string
+    public function getApiToken(): ?string
     {
         return $this->apiToken;
     }
 
-    public function setOrganization(string $organization): void
+    public function setOrganization(?string $organization): void
     {
         $this->organization = $organization;
     }
 
-    public function getOrganization(): string
+    public function getOrganization(): ?string
     {
         return $this->organization;
     }
 
-    public function setProject(string $project): void
+    public function setProject(?string $project): void
     {
         $this->project = $project;
     }
 
-    public function getProject(): string
+    public function getProject(): ?string
     {
         return $this->project;
     }
@@ -80,5 +80,12 @@ final class Config implements ConfigInterface
         if (empty($this->project)) {
             throw new InvalidConfigurationException('The project is required.');
         }
+    }
+
+    private static function getEnv(string $name): ?string
+    {
+        $value = getenv($name);
+
+        return (false === $value) ? null : $value;
     }
 }

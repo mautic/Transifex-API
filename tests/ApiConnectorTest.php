@@ -3,8 +3,9 @@
 namespace Mautic\Transifex\Tests;
 
 use Mautic\Transifex\Config;
-use Mautic\Transifex\Connector\Formats;
+use Mautic\Transifex\Connector\Resources;
 use Mautic\Transifex\Exception\MissingCredentialsException;
+use Mautic\Transifex\Transifex;
 
 /**
  * Test class for \Mautic\Transifex\ApiConnector.
@@ -19,7 +20,8 @@ final class ApiConnectorTest extends ApiConnectorTestCase
         $this->expectException(MissingCredentialsException::class);
         $this->expectExceptionMessage('The API token is required.');
 
-        (new Formats($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, new Config()))->getFormats();
+        $transifex = new Transifex($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, new Config());
+        $transifex->getConnector(Resources::class)->getAll();
     }
 
     /**
@@ -31,9 +33,9 @@ final class ApiConnectorTest extends ApiConnectorTestCase
 
         $this->config->setBaseUri('https://api.transifex.com');
 
-        (new Formats($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config))->getFormats();
+        $this->transifex->getConnector(Resources::class)->getAll();
 
-        $this->assertCorrectRequestAndResponse('/i18n_formats');
+        $this->assertCorrectRequestAndResponse('/resources');
 
         $this->assertSame(
             'api.transifex.com',

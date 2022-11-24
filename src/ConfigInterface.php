@@ -16,17 +16,17 @@ interface ConfigInterface
 
     public function getBaseUri(): string;
 
-    public function setApiToken(string $apiToken): void;
+    public function setApiToken(?string $apiToken): void;
 
-    public function getApiToken(): string;
+    public function getApiToken(): ?string;
 
-    public function setOrganization(string $organization): void;
+    public function setOrganization(?string $organization): void;
 
-    public function getOrganization(): string;
+    public function getOrganization(): ?string;
 
-    public function setProject(string $project): void;
+    public function setProject(?string $project): void;
 
-    public function getProject(): string;
+    public function getProject(): ?string;
 
     /**
      * @throws MissingCredentialsException

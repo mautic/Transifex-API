@@ -25,26 +25,26 @@ final class Translations
         $body     = <<<EOT
 {
     "data": {
-            "attributes": {
-                "content": "{$content}",
-                "content_encoding": "base64",
-                "file_type": "default"
-            },
-            "relationships": {
-                "language": {
-                    "data": {
-                        "type": "languages",
-                        "id": "l:{$language}"
-                    }
-                },
-                "resource": {
-                    "data": {
-                        "type": "resources",
-                        "id": "{$this->apiConnector->buildResourceString($resource)}"
-                    }
+        "attributes": {
+            "content": "{$content}",
+            "content_encoding": "base64",
+            "file_type": "default"
+        },
+        "relationships": {
+            "language": {
+                "data": {
+                    "type": "languages",
+                    "id": "l:{$language}"
                 }
             },
-            "type": "{$endpoint}"
+            "resource": {
+                "data": {
+                    "type": "resources",
+                    "id": "{$this->apiConnector->buildResourceString($resource)}"
+                }
+            }
+        },
+        "type": "{$endpoint}"
     }
 }
 EOT;
@@ -66,7 +66,7 @@ EOT;
     "data": {
         "relationships": {
             "language": {
-                 "data": {
+                "data": {
                     "type": "languages",
                     "id": "l:{$language}"
                 }
