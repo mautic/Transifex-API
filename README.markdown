@@ -145,7 +145,7 @@ $transifex->getApiConnector()->fulfillPromises(
         echo "Resource for {$promise->getFilePath()} was uploaded successfully";
     },
     function (ResponseException $exception, Promise $promise) {
-        echo "Resource for {$promise->getFilePath()} failed with {$exception->getMessage()}";
+        echo "Resource upload for {$promise->getFilePath()} failed with {$exception->getMessage()}";
     }
 );
 ```
@@ -191,8 +191,47 @@ $transifex->getApiConnector()->fulfillPromises(
         echo "Translation for {$promise->getFilePath()} was uploaded successfully";
     },
     function (ResponseException $exception, Promise $promise) {
-        echo "Translation for {$promise->getFilePath()} failed with {$exception->getMessage()}";
+        echo "Translation upload for {$promise->getFilePath()} failed with {$exception->getMessage()}";
     }
 );
 ```
 
+#### Download a traslation
+
+This is the endpoint you need to get the work of the translators back to your app. Also an async operation. [Check the docs](https://developers.transifex.com/reference/post_resource-translations-async-downloads). It uses the same pattern as the others:
+
+```php
+$response = $translations->download(self::RESOURCE_SLUG, 'cs');
+$promise  = $transifex->getApiConnector()->createPromise($response);
+$promises = new SplQueue();
+$promise->setFilePath('/some/file.ini'); // In the real world it is useful to map your file to this promise. Useful for later processing.
+$promises->enqueue($promise); // In the real world, there would be multiple promises.
+
+usleep(500000); // Give Transifex a 1/2 second so we make 1 request instead of 2.
+
+
+// Assert that the translation content was downloaded successfully.
+$transifex->getApiConnector()->fulfillPromises(
+    $promises,
+    function (ResponseInterface $response) use (&$successCounter, &$translationContent) {
+        $translationContent = $response->getBody()->__toString();
+        echo "Translation for {$promise->getFilePath()} was downloaded successfully. Here's the content:\n{$translationContent}";
+    },
+    function (ResponseException $exception) {
+        echo "Translation download for {$promise->getFilePath()} failed with {$exception->getMessage()}";
+    }
+);
+```
+
+### Tests
+
+There is one functional test that can run all the covered API requests against an existing Transifex project. This project must have the `cs` translation available.
+
+It needs a configuration to connect to that project. Copy the `phpunit.xml.dist` file and rename it to `phpunit.xml`. This creates an override of the default PHPUNIT configuration. Fill in the organization, project and API token values.
+
+To run the functional test execute `composer test -- --filter LiveTest`
+
+Run the whole test suite: `composer test -- --filter LiveTest`
+Run static analysis checks: `composer phpstan`
+Run code style checks: `composer cs`
+Fix code style issues: `composer fixcs`
