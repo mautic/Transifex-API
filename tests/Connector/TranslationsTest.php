@@ -3,8 +3,6 @@
 namespace Mautic\Transifex\Tests\Connector;
 
 use Mautic\Transifex\Connector\Translations;
-use Mautic\Transifex\Exception\InvalidFileTypeException;
-use Mautic\Transifex\Exception\MissingFileException;
 use Mautic\Transifex\Tests\ApiConnectorTestCase;
 
 final class TranslationsTest extends ApiConnectorTestCase

@@ -3,8 +3,6 @@
 namespace Mautic\Transifex\Tests\Connector;
 
 use Mautic\Transifex\Connector\Resources;
-use Mautic\Transifex\Exception\InvalidFileTypeException;
-use Mautic\Transifex\Exception\MissingFileException;
 use Mautic\Transifex\Exception\ResponseException;
 use Mautic\Transifex\Tests\ApiConnectorTestCase;
 
