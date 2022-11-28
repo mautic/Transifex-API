@@ -2,195 +2,175 @@
 
 namespace Mautic\Transifex;
 
-use Mautic\Transifex\Exception\InvalidFileTypeException;
 use Mautic\Transifex\Exception\MissingCredentialsException;
-use Mautic\Transifex\Exception\MissingFileException;
+use Mautic\Transifex\Exception\NotReadyException;
+use Mautic\Transifex\Exception\ResponseException;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UriFactoryInterface;
 use Psr\Http\Message\UriInterface;
+use SplQueue;
 
-/**
- * Base API connector class.
- */
-abstract class ApiConnector
+final class ApiConnector
 {
-    /**
-     * The HTTP client.
-     *
-     * @var ClientInterface
-     */
-    protected $client;
+    private ClientInterface $client;
+    private RequestFactoryInterface $requestFactory;
+    private StreamFactoryInterface $streamFactory;
+    private UriFactoryInterface $uriFactory;
+    private ConfigInterface $config;
 
-    /**
-     * The request factory.
-     *
-     * @var RequestFactoryInterface
-     */
-    protected $requestFactory;
-
-    /**
-     * The stream factory.
-     *
-     * @var StreamFactoryInterface
-     */
-    protected $streamFactory;
-
-    /**
-     * The URI factory.
-     *
-     * @var UriFactoryInterface
-     */
-    protected $uriFactory;
-
-    /**
-     * Options for the Transifex object.
-     *
-     * @var array
-     */
-    protected $options;
-
-    /**
-     * @param ClientInterface         $client         The HTTP client
-     * @param RequestFactoryInterface $requestFactory The request factory
-     * @param StreamFactoryInterface  $streamFactory  The stream factory
-     * @param UriFactoryInterface     $uriFactory     The URI factory
-     * @param array                   $options        Transifex options array
-     */
     public function __construct(
         ClientInterface $client,
         RequestFactoryInterface $requestFactory,
         StreamFactoryInterface $streamFactory,
         UriFactoryInterface $uriFactory,
-        array $options = []
+        ConfigInterface $config
     ) {
+        $config->validate();
+
         $this->client         = $client;
         $this->requestFactory = $requestFactory;
         $this->streamFactory  = $streamFactory;
         $this->uriFactory     = $uriFactory;
-        $this->options        = $options;
-    }
-
-    /**
-     * Creates the Authorization header for the request
-     *
-     * @return string
-     *
-     * @throws MissingCredentialsException if credentials are not set
-     */
-    protected function createAuthorizationHeader(): string
-    {
-        $username = $this->getOption('api.username');
-        $password = $this->getOption('api.password');
-
-        // The API requires HTTP Basic Authentication, we can't proceed without credentials
-        if ($username === null || $password === null) {
-            throw new MissingCredentialsException('Missing credentials for API authentication.');
-        }
-
-        return 'Basic ' . \base64_encode("$username:$password");
+        $this->config         = $config;
     }
 
     /**
      * Create a Request object for the given URI
      *
      * This method will also set the Authorization header for the request
-     *
-     * @param string       $method
-     * @param UriInterface $uri
-     *
-     * @return RequestInterface
      */
-    protected function createRequest(string $method, UriInterface $uri): RequestInterface
+    public function createRequest(string $method, UriInterface $uri): RequestInterface
     {
         $request = $this->requestFactory->createRequest($method, $uri);
+        $request = $request->withHeader('accept', 'application/vnd.api+json');
+        $request = $request->withHeader('content-type', 'application/vnd.api+json');
 
-        return $request->withHeader('Authorization', $this->createAuthorizationHeader());
+        return $request->withHeader('authorization', $this->createAuthorizationHeader());
     }
 
-    /**
-     * Create a Uri object for the path
-     *
-     * @param string $path
-     *
-     * @return UriInterface
-     */
-    protected function createUri(string $path): UriInterface
+    public function createUri(string $endpoint): UriInterface
     {
-        $baseUrl = $this->getOption('base_uri', 'https://www.transifex.com');
-
-        return $this->uriFactory->createUri($baseUrl . $path);
-    }
-
-    /**
-     * Get an option from the options store.
-     *
-     * @param string $key     The name of the option to get
-     * @param mixed  $default The default value if the option is not set
-     *
-     * @return mixed The option value
-     */
-    protected function getOption(string $key, $default = null)
-    {
-        return $this->options[$key] ?? $default;
-    }
-
-    /**
-     * Set an option for the Transifex instance.
-     *
-     * @param string $key   The name of the option to set
-     * @param mixed  $value The option value to set
-     *
-     * @return $this
-     */
-    protected function setOption(string $key, $value): self
-    {
-        $this->options[$key] = $value;
-
-        return $this;
-    }
-
-    /**
-     * Update an API endpoint with resource content.
-     *
-     * @param UriInterface $uri     URI object representing the API path to request
-     * @param string       $content The content of the resource, this can either be a string of data or a file path
-     * @param string       $type    The type of content in the $content variable, this should be either string or file
-     *
-     * @return ResponseInterface
-     *
-     * @throws InvalidFileTypeException
-     * @throws MissingFileException
-     */
-    protected function updateResource(UriInterface $uri, string $content, string $type): ResponseInterface
-    {
-        // Verify the content type is allowed
-        if (!\in_array($type, ['string', 'file'])) {
-            throw new InvalidFileTypeException('The content type must be specified as file or string.');
+        if (\substr($endpoint, 0, 8) === 'https://') {
+            $link = $endpoint;
+        } else {
+            $link = "{$this->config->getBaseUri()}/{$endpoint}";
         }
 
-        $request = $this->createRequest('PUT', $uri);
-        $request = $request->withHeader('Content-Type', 'application/json');
+        return $this->uriFactory->createUri($link);
+    }
 
-        if ($type == 'file') {
-            if (!\file_exists($content)) {
-                throw new MissingFileException(
-                    \sprintf('The specified file, "%s", does not exist.', $content)
-                );
+    public function createStream(string $content): StreamInterface
+    {
+        return $this->streamFactory->createStream($content);
+    }
+
+    /**
+     * Send a request to the API.
+     *
+     * @throws ResponseException if the response is not successful
+     */
+    public function sendRequest(RequestInterface $request): ResponseInterface
+    {
+        $response = $this->client->sendRequest($request);
+
+        if ($response->getStatusCode() >= 400) {
+            throw new ResponseException($request, $response);
+        }
+
+        return $response;
+    }
+
+    public function buildResourceString(string $resource): string
+    {
+        return "{$this->buildProjectString()}:r:{$resource}";
+    }
+
+    public function buildProjectString(): string
+    {
+        return "o:{$this->config->getOrganization()}:p:{$this->config->getProject()}";
+    }
+
+    /**
+     * Helper method to create a Promise for further processing.
+     */
+    public function createPromise(ResponseInterface $response): Promise
+    {
+        $body = \json_decode($response->getBody()->__toString(), true);
+
+        return new Promise($body['data']['id'], $body['data']['links']['self']);
+    }
+
+    /**
+     * @param SplQueue<Promise>                          $promises
+     * @param callable(ResponseInterface, Promise): void $onSuccess
+     * @param callable(ResponseException, Promise): void $onError
+     */
+    public function fulfillPromises(SplQueue $promises, callable $onSuccess, callable $onError): void
+    {
+        $notReady = new SplQueue();
+
+        while (!$promises->isEmpty()) {
+            /** @var Promise $promise */
+            $promise = $promises->dequeue();
+
+            try {
+                $onSuccess($this->getPromiseStatus($promise), $promise);
+            } catch (NotReadyException $notReadyException) {
+                $notReady->enqueue($promise);
+            } catch (ResponseException $responseException) {
+                $onError($responseException, $promise);
+            }
+        }
+
+        if (!$notReady->isEmpty()) {
+            \usleep(500000);
+            $this->fulfillPromises($notReady, $onSuccess, $onError);
+        }
+    }
+
+    public function getPromiseStatus(Promise $promise): ResponseInterface
+    {
+        $request  = $this->createRequest('GET', $this->createUri($promise->getCheckLink()));
+        $response = $this->sendRequest($request);
+
+        if ($response->getStatusCode() === 303) {
+            $request  = $this->createRequest('GET', $this->createUri($response->getHeader('location')[0]));
+            $response = $this->sendRequest($request);
+        }
+
+        $body   = $response->getBody()->__toString();
+        $data   = \json_decode($body, true);
+        $isJson = \json_last_error() === \JSON_ERROR_NONE;
+
+        if ($isJson && isset($data['data']['attributes']['status'])) {
+            if (\in_array($data['data']['attributes']['status'], ['pending', 'processing'])) {
+                throw new NotReadyException($request, $response);
             }
 
-            $request = $request->withBody($this->streamFactory->createStreamFromFile($content));
-        } else {
-            $data = [
-                'content' => $content,
-            ];
-
-            $request = $request->withBody($this->streamFactory->createStream(\json_encode($data)));
+            if (\in_array($data['data']['attributes']['status'], ['failed'])) {
+                throw new ResponseException($request, $response);
+            }
         }
 
-        return $this->client->sendRequest($request);
+        return $response;
+    }
+
+    /**
+     * Creates the Authorization header for the request
+     *
+     * @throws MissingCredentialsException if credentials are not set
+     */
+    private function createAuthorizationHeader(): string
+    {
+        if (!$this->config->getApiToken()) {
+            throw new MissingCredentialsException('Missing API token API authentication.');
+        }
+
+        return "Bearer {$this->config->getApiToken()}";
     }
 }

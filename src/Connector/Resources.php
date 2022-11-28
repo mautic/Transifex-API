@@ -3,155 +3,136 @@
 namespace Mautic\Transifex\Connector;
 
 use Mautic\Transifex\ApiConnector;
-use Mautic\Transifex\Exception\InvalidFileTypeException;
-use Mautic\Transifex\Exception\MissingFileException;
 use Psr\Http\Message\ResponseInterface;
 
 /**
- * Transifex API Resources class.
- *
- * @link http://docs.transifex.com/api/resources/
+ * @link https://developers.transifex.com/reference/post_resources
  */
-final class Resources extends ApiConnector
+final class Resources
 {
-    /**
-     * Create a resource.
-     *
-     * @param string $project  The slug for the project
-     * @param string $name     The name of the resource
-     * @param string $slug     The slug for the resource
-     * @param string $fileType The file type of the resource
-     * @param array  $options  Optional additional params to send with the request
-     *
-     * @return ResponseInterface
-     *
-     * @throws MissingFileException
-     */
-    public function createResource(
-        string $project,
+    private ApiConnector $apiConnector;
+
+    public function __construct(ApiConnector $apiConnector)
+    {
+        $this->apiConnector = $apiConnector;
+    }
+
+    public function create(
         string $name,
         string $slug,
-        string $fileType,
-        array $options = []
+        string $fileType
     ): ResponseInterface {
-        // Build the required request data.
-        $data = [
-            'name'      => $name,
-            'slug'      => $slug,
-            'i18n_type' => $fileType,
-        ];
+        $endpoint = 'resources';
+        $uri      = $this->apiConnector->createUri($endpoint);
+        $body     = <<<EOT
+{
+    "data": {
+        "attributes": {
+            "name": "{$name}",
+            "slug": "{$slug}"
+        },
+        "relationships": {
+            "i18n_format": {
+                "data": {
+                    "type": "i18n_formats",
+                    "id": "{$fileType}"
+                }
+            },
+            "project": {
+                "data": {
+                    "type": "projects",
+                    "id": "{$this->apiConnector->buildProjectString()}"
+                }
+            }
+        },
+        "type": "{$endpoint}"
+    }
+}
+EOT;
+        $request = $this->apiConnector->createRequest('POST', $uri);
+        $request = $request->withBody($this->apiConnector->createStream($body));
 
-        // Valid options to check
-        $validOptions = [
-            'accept_translations',
-            'category',
-            'priority',
-        ];
+        return $this->apiConnector->sendRequest($request);
+    }
 
-        // Loop through the valid options and if we have them, add them to the request data
-        foreach ($validOptions as $option) {
-            if (isset($options[$option])) {
-                $data[$option] = $options[$option];
+    /**
+     * @see https://developers.transifex.com/reference/delete_resources-resource-id
+     */
+    public function delete(string $resource): ResponseInterface
+    {
+        $endpoint = "resources/{$this->apiConnector->buildResourceString($resource)}";
+        $uri      = $this->apiConnector->createUri($endpoint);
+        $request  = $this->apiConnector->createRequest('DELETE', $uri);
+
+        return $this->apiConnector->sendRequest($request);
+    }
+
+    /**
+     * @see https://developers.transifex.com/reference/get_resources
+     */
+    public function getAll(): ResponseInterface
+    {
+        $query = \http_build_query(['filter[project]' => $this->apiConnector->buildProjectString()]);
+
+        return $this->apiConnector->sendRequest($this->apiConnector->createRequest('GET', $this->apiConnector->createUri('resources')->withQuery($query)));
+    }
+
+    /**
+     * @see https://developers.transifex.com/reference/get_resource-strings
+     */
+    public function getContent(string $resource): ResponseInterface
+    {
+        $query = \http_build_query(['filter[resource]' => $this->apiConnector->buildResourceString($resource)]);
+
+        return $this->apiConnector->sendRequest($this->apiConnector->createRequest('GET', $this->apiConnector->createUri('resource_strings')->withQuery($query)));
+    }
+
+    /**
+     * @see https://developers.transifex.com/reference/post_resource-strings-async-uploads
+     */
+    public function uploadContent(string $resource, string $content, bool $replaceEditedStrings = false): ResponseInterface
+    {
+        $endpoint             = 'resource_strings_async_uploads';
+        $uri                  = $this->apiConnector->createUri($endpoint);
+        $content              = \base64_encode($content);
+        $replaceEditedStrings = $replaceEditedStrings ? 'true' : 'false';
+        $body                 = <<<EOT
+{
+    "data": {
+        "attributes": {
+            "replace_edited_strings": {$replaceEditedStrings},
+            "content": "{$content}",
+            "content_encoding": "base64"
+        },
+        "relationships": {
+            "resource": {
+                "data": {
+                    "type": "resources",
+                    "id": "{$this->apiConnector->buildResourceString($resource)}"
+                }
+            }
+        },
+        "type": "{$endpoint}"
+    }
+}
+EOT;
+        $request = $this->apiConnector->createRequest('POST', $uri);
+        $request = $request->withBody($this->apiConnector->createStream($body));
+
+        return $this->apiConnector->sendRequest($request);
+    }
+
+    /**
+     * Helper function that goes through the resources data array (use the getAll() method to get it) and checks if the resource exists.
+     */
+    public function resourceExists(array $existingResources, string $alias): bool
+    {
+        foreach ($existingResources as $resource) {
+            if ($resource['attributes']['slug'] === $alias) {
+                return true;
             }
         }
 
-        // Attach the resource data - it should be in the content key if this is a string or the file key if it's a file
-        if (isset($options['content'])) {
-            $data['content'] = $options['content'];
-        } elseif (isset($options['file'])) {
-            if (!\file_exists($options['file'])) {
-                throw new MissingFileException(
-                    \sprintf('The specified file, "%s", does not exist.', $options['file'])
-                );
-            }
-
-            $data['content'] = \file_get_contents($options['file']);
-        }
-
-        $request = $this->createRequest('POST', $this->createUri("/api/2/project/$project/resources/"));
-        $request = $request->withBody($this->streamFactory->createStream(\json_encode($data)));
-        $request = $request->withHeader('Content-Type', 'application/json');
-
-        return $this->client->sendRequest($request);
-    }
-
-    /**
-     * Delete a resource within a project.
-     *
-     * @param string $project  The slug for the project the resource is part of
-     * @param string $resource The resource slug within the project
-     *
-     * @return ResponseInterface
-     */
-    public function deleteResource(string $project, string $resource): ResponseInterface
-    {
-        return $this->client->sendRequest($this->createRequest('DELETE', $this->createUri("/api/2/project/$project/resource/$resource")));
-    }
-
-    /**
-     * Get information about a resource within a project.
-     *
-     * @param string $project  The slug for the project the resource is part of
-     * @param string $resource The resource slug within the project
-     * @param bool   $details  True to retrieve additional project details
-     *
-     * @return ResponseInterface
-     */
-    public function getResource(string $project, string $resource, bool $details = false): ResponseInterface
-    {
-        $uri = $this->createUri("/api/2/project/$project/resource/$resource/");
-
-        if ($details) {
-            $uri = $uri->withQuery('details');
-        }
-
-        return $this->client->sendRequest($this->createRequest('GET', $uri));
-    }
-
-    /**
-     * Get the content of a resource within a project.
-     *
-     * @param string $project  The slug for the project the resource is part of
-     * @param string $resource The resource slug within the project
-     *
-     * @return ResponseInterface
-     */
-    public function getResourceContent(string $project, string $resource): ResponseInterface
-    {
-        return $this->client->sendRequest($this->createRequest('GET', $this->createUri("/api/2/project/$project/resource/$resource/content/")));
-    }
-
-    /**
-     * Get information about a project's resources.
-     *
-     * @param string $project The slug for the project to retrieve details for
-     *
-     * @return ResponseInterface
-     */
-    public function getResources(string $project): ResponseInterface
-    {
-        return $this->client->sendRequest($this->createRequest('GET', $this->createUri("/api/2/project/$project/resources")));
-    }
-
-    /**
-     * Update the content of a resource within a project.
-     *
-     * @param string $project  The slug for the project the resource is part of
-     * @param string $resource The resource slug within the project
-     * @param string $content  The content of the resource, this can either be a string of data or a file path
-     * @param string $type     The type of content in the $content variable, this should be either string or file
-     *
-     * @return ResponseInterface
-     *
-     * @throws InvalidFileTypeException
-     * @throws MissingFileException
-     */
-    public function updateResourceContent(
-        string $project,
-        string $resource,
-        string $content,
-        string $type = 'string'
-    ): ResponseInterface {
-        return $this->updateResource($this->createUri("/api/2/project/$project/resource/$resource/content/"), $content, $type);
+        return false;
     }
 }

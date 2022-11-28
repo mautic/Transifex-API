@@ -6,23 +6,30 @@ use Mautic\Transifex\ApiConnector;
 use Psr\Http\Message\ResponseInterface;
 
 /**
- * Transifex API Statistics class.
- *
- * @link http://docs.transifex.com/api/statistics/
+ * @see https://developers.transifex.com/reference/get_resource-language-stats
  */
-final class Statistics extends ApiConnector
+final class Statistics
 {
-    /**
-     * Get statistics on a specified resource.
-     *
-     * @param string $project  The slug for the project to pull from
-     * @param string $resource The slug for the resource to pull from
-     * @param string $lang     An optional language code to return data only for a specified language
-     *
-     * @return ResponseInterface
-     */
-    public function getStatistics(string $project, string $resource, string $lang = ''): ResponseInterface
+    private ApiConnector $apiConnector;
+
+    public function __construct(ApiConnector $apiConnector)
     {
-        return $this->client->sendRequest($this->createRequest('GET', $this->createUri("/api/2/project/$project/resource/$resource/stats/$lang")));
+        $this->apiConnector = $apiConnector;
+    }
+
+    public function getLanguageStats(string $resource, string $lang = ''): ResponseInterface
+    {
+        $query = [
+            'filter[resource]' => $this->apiConnector->buildResourceString($resource),
+            'filter[project]'  => $this->apiConnector->buildProjectString()
+        ];
+
+        if ($lang) {
+            $query['filter[language]'] = "l:{$lang}";
+        }
+
+        $uri = $this->apiConnector->createUri('resource_language_stats')->withQuery(\http_build_query($query));
+
+        return $this->apiConnector->sendRequest($this->apiConnector->createRequest('GET', $uri));
     }
 }

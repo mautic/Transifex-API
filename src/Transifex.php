@@ -2,77 +2,56 @@
 
 namespace Mautic\Transifex;
 
+use Mautic\Transifex\Exception\InvalidConfigurationException;
+use Mautic\Transifex\Exception\UnknownApiConnectorException;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Http\Message\UriFactoryInterface;
+
 /**
  * Base class for interacting with the Transifex API.
  */
 final class Transifex implements TransifexInterface
 {
-    /**
-     * The API factory.
-     *
-     * @var FactoryInterface
-     */
-    private $apiFactory;
+    private ClientInterface $client;
+    private RequestFactoryInterface $requestFactory;
+    private StreamFactoryInterface $streamFactory;
+    private UriFactoryInterface $uriFactory;
+    private ConfigInterface $config;
+    private ApiConnector $apiConnector;
 
     /**
-     * Options for the API client.
-     *
-     * @var array
+     * @throws InvalidConfigurationException
      */
-    private $options;
+    public function __construct(
+        ClientInterface $client,
+        RequestFactoryInterface $requestFactory,
+        StreamFactoryInterface $streamFactory,
+        UriFactoryInterface $uriFactory,
+        ConfigInterface $config
+    ) {
+        $config->validate();
 
-    /**
-     * @param FactoryInterface $apiFactory The API factory
-     * @param array            $options    Transifex options array
-     */
-    public function __construct(FactoryInterface $apiFactory, array $options = [])
+        $this->client         = $client;
+        $this->requestFactory = $requestFactory;
+        $this->streamFactory  = $streamFactory;
+        $this->uriFactory     = $uriFactory;
+        $this->config         = $config;
+        $this->apiConnector   = new ApiConnector($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->config);
+    }
+
+    public function getConnector(string $connectorFQCN)
     {
-        $this->apiFactory = $apiFactory;
-        $this->options    = $options;
-
-        // Setup the default API url if not already set.
-        if (!$this->getOption('base_uri')) {
-            $this->setOption('base_uri', 'https://www.transifex.com');
+        if (!\class_exists($connectorFQCN)) {
+            throw new UnknownApiConnectorException("Class for connector {$connectorFQCN} not found");
         }
+
+        return new $connectorFQCN($this->apiConnector);
     }
 
-    /**
-     * Factory method to fetch API objects.
-     *
-     * @param string $name Name of the API object to retrieve
-     *
-     * @return ApiConnector
-     *
-     * @throws Exception\UnknownApiConnectorException
-     */
-    public function get(string $name): ApiConnector
+    public function getApiConnector(): ApiConnector
     {
-        return $this->apiFactory->createApiConnector($name, $this->options);
-    }
-
-    /**
-     * Get an option from the API client.
-     *
-     * @param string $key     The name of the option to get
-     * @param mixed  $default The default value if the option is not set
-     *
-     * @return mixed The option value
-     */
-    public function getOption(string $key, $default = null)
-    {
-        return $this->options[$key] ?? $default;
-    }
-
-    /**
-     * Set an option for the API client.
-     *
-     * @param string $key   The name of the option to set
-     * @param mixed  $value The option value to set
-     *
-     * @return void
-     */
-    public function setOption(string $key, $value): void
-    {
-        $this->options[$key] = $value;
+        return $this->apiConnector;
     }
 }

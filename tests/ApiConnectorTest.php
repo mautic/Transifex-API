@@ -2,8 +2,10 @@
 
 namespace Mautic\Transifex\Tests;
 
-use Mautic\Transifex\Connector\Formats;
+use Mautic\Transifex\Config;
+use Mautic\Transifex\Connector\Resources;
 use Mautic\Transifex\Exception\MissingCredentialsException;
+use Mautic\Transifex\Transifex;
 
 /**
  * Test class for \Mautic\Transifex\ApiConnector.
@@ -16,9 +18,10 @@ final class ApiConnectorTest extends ApiConnectorTestCase
     public function testApiFailureWhenNoAuthenticationIsSet(): void
     {
         $this->expectException(MissingCredentialsException::class);
-        $this->expectExceptionMessage('Missing credentials for API authentication.');
+        $this->expectExceptionMessage('The API token is required.');
 
-        (new Formats($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, []))->getFormats();
+        $transifex = new Transifex($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, new Config());
+        $transifex->getConnector(Resources::class)->getAll();
     }
 
     /**
@@ -28,11 +31,11 @@ final class ApiConnectorTest extends ApiConnectorTestCase
     {
         $this->prepareSuccessTest();
 
-        $this->options['base_uri'] = 'https://api.transifex.com';
+        $this->config->setBaseUri('https://api.transifex.com');
 
-        (new Formats($this->client, $this->requestFactory, $this->streamFactory, $this->uriFactory, $this->options))->getFormats();
+        $this->transifex->getConnector(Resources::class)->getAll();
 
-        $this->assertCorrectRequestAndResponse('/api/2/formats');
+        $this->assertCorrectRequestAndResponse('/resources');
 
         $this->assertSame(
             'api.transifex.com',

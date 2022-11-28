@@ -4,37 +4,24 @@ namespace Mautic\Transifex;
 
 /**
  * Interface defining a Transifex API client.
+ *
+ * @see https://developers.transifex.com/reference/api-introduction
  */
 interface TransifexInterface
 {
     /**
-     * Factory method to fetch API objects.
+     * Factory method to fetch speicific API objects.
      *
-     * @param string $name Name of the API object to retrieve
-     *
-     * @return ApiConnector
+     * @template T
+     * @param  class-string<T> $connectorFQCN Name of the API object to retrieve
+     * @return T
      *
      * @throws Exception\UnknownApiConnectorException
      */
-    public function get(string $name): ApiConnector;
+    public function getConnector(string $connectorFQCN);
 
     /**
-     * Get an option from the API client.
-     *
-     * @param string $key     The name of the option to get
-     * @param mixed  $default The default value if the option is not set
-     *
-     * @return mixed The option value
+     * Api connector is there for common API operations like working with promises (async polling).
      */
-    public function getOption(string $key, $default = null);
-
-    /**
-     * Set an option for the API client.
-     *
-     * @param string $key   The name of the option to set
-     * @param mixed  $value The option value to set
-     *
-     * @return void
-     */
-    public function setOption(string $key, $value): void;
+    public function getApiConnector(): ApiConnector;
 }
