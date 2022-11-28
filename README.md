@@ -196,7 +196,7 @@ $transifex->getApiConnector()->fulfillPromises(
 );
 ```
 
-#### Download a traslation
+#### Download a translation
 
 This is the endpoint you need to get the work of the translators back to your app. Also an async operation. [Check the docs](https://developers.transifex.com/reference/post_resource-translations-async-downloads). It uses the same pattern as the others:
 
