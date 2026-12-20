@@ -3,9 +3,7 @@
 namespace Mautic\Transifex\Tests\Functional;
 
 use GuzzleHttp\Client;
-use Http\Factory\Guzzle\RequestFactory;
-use Http\Factory\Guzzle\StreamFactory;
-use Http\Factory\Guzzle\UriFactory;
+use GuzzleHttp\Psr7\HttpFactory;
 use Mautic\Transifex\Config;
 use Mautic\Transifex\Transifex;
 
@@ -17,6 +15,8 @@ final class Factory
 {
     public static function make(): Transifex
     {
-        return new Transifex(new Client(), new RequestFactory(), new StreamFactory(), new UriFactory(), Config::fromEnv());
+        $httpFactory = new HttpFactory();
+
+        return new Transifex(new Client(), $httpFactory, $httpFactory, $httpFactory, Config::fromEnv());
     }
 }

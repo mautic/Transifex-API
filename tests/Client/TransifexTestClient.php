@@ -9,8 +9,8 @@ use Psr\Http\Message\ResponseInterface;
 
 final class TransifexTestClient implements ClientInterface
 {
-    private ?RequestInterface $request;
-    private ?ResponseInterface $response;
+    private ?RequestInterface $request = null;
+    private ?ResponseInterface $response = null;
 
     public function getRequest(): RequestInterface
     {

@@ -1,6 +1,6 @@
 *This is fork of [archived repository](https://github.com/mautic/Transifex-API) by [Michael Babker](https://github.com/mbabker). Mautic use this library and so we decided to maintain it.*
 
-Transifex API Package [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/mautic/Transifex-API/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/mautic/Transifex-API/?branch=master) [![Code Coverage](https://scrutinizer-ci.com/g/mautic/Transifex-API/badges/coverage.png?b=master)](https://scrutinizer-ci.com/g/mautic/Transifex-API/?branch=master) [![Build Status](https://scrutinizer-ci.com/g/mautic/Transifex-API/badges/build.png?b=master)](https://scrutinizer-ci.com/g/mautic/Transifex-API/build-status/master) [![Build Status](https://travis-ci.org/mautic/Transifex-API.svg?branch=master)](https://travis-ci.org/mautic/Transifex-API)
+Transifex API Package [![Transifex tests](https://github.com/mautic/Transifex-API/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/mautic/Transifex-API/actions/workflows/ci.yml)
 ===============
 
 [![Latest Stable Version](https://poser.pugx.org/mautic/transifex/v/stable.svg)](https://packagist.org/packages/mautic/transifex)
@@ -13,7 +13,7 @@ The *Transifex API Package* is a PHP client for accessing the [Transifex API](ht
 Requirements
 ------------
 
-* PHP 7.4 or later
+* PHP 8.2 or later
 * Any [PSR-17 compatible](https://www.php-fig.org/psr/psr-17/) factories
 * Any [PSR-18 compatible](https://www.php-fig.org/psr/psr-18/) HTTP client
 
