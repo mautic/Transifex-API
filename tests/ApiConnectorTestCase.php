@@ -2,10 +2,8 @@
 
 namespace Mautic\Transifex\Tests;
 
+use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
-use Http\Factory\Guzzle\RequestFactory;
-use Http\Factory\Guzzle\StreamFactory;
-use Http\Factory\Guzzle\UriFactory;
 use Mautic\Transifex\Config;
 use Mautic\Transifex\ConfigInterface;
 use Mautic\Transifex\Tests\Client\TransifexTestClient;
@@ -32,10 +30,11 @@ abstract class ApiConnectorTestCase extends TestCase
 
     protected function setUp(): void
     {
+        $httpFactory          = new HttpFactory();
         $this->client         = new TransifexTestClient();
-        $this->requestFactory = new RequestFactory();
-        $this->streamFactory  = new StreamFactory();
-        $this->uriFactory     = new UriFactory();
+        $this->requestFactory = $httpFactory;
+        $this->streamFactory  = $httpFactory;
+        $this->uriFactory     = $httpFactory;
         $this->config         = new Config();
 
         $this->config->setApiToken('some-api-token');

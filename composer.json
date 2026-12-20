@@ -3,7 +3,7 @@
     "description": "The Transifex API Package is a wrapper of the Transifex API available for PHP developers",
     "keywords": ["php", "transifex"],
     "homepage": "https://github.com/mautic/Transifex-API",
-    "license": "GPL-2.0+",
+    "license": "GPL-2.0-or-later",
     "authors": [
         {
             "name": "Michael Babker",
@@ -11,18 +11,17 @@
         }
     ],
     "require": {
-        "php": "~7.4|^8.0|^8.1",
+        "php": "^8.2",
         "ext-json": "*",
         "psr/http-client": "^1.0",
-        "psr/http-factory": "^1.0",
-        "psr/http-message": "^1.0"
+        "psr/http-factory": "^1.1",
+        "psr/http-message": "^1.0 || ^2.0"
     },
     "require-dev": {
-        "guzzlehttp/guzzle": "^7.5",
-        "http-interop/http-factory-guzzle": "^1.0",
-        "phpunit/phpunit": "^9.5",
-        "friendsofphp/php-cs-fixer": "^3.13",
-        "phpstan/phpstan": "^1.9"
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "guzzlehttp/guzzle": "^7.9 || ^8.8",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5"
     },
     "autoload": {
         "psr-4": {
@@ -44,12 +43,12 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "3.0-dev"
+            "dev-master": "5.x-dev"
         }
     },
     "config": {
         "platform": {
-          "php": "7.4"
+            "php": "8.2"
         }
     }
 }

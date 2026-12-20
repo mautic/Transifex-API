@@ -22,14 +22,9 @@ final class LiveTest extends TestCase
     public function testWorkflow(): void
     {
         $transifex = Factory::make();
-        $resources = $transifex->getConnector(Resources::class);
-        \assert($resources instanceof Resources);
-
-        $statistics = $transifex->getConnector(Statistics::class);
-        \assert($statistics instanceof Statistics);
-
+        $resources    = $transifex->getConnector(Resources::class);
+        $statistics   = $transifex->getConnector(Statistics::class);
         $translations = $transifex->getConnector(Translations::class);
-        \assert($translations instanceof Translations);
 
         // Create a resource
         $response = $resources->create(self::RESOURCE_NAME, self::RESOURCE_SLUG, 'INI');

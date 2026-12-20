@@ -6,15 +6,14 @@ use Mautic\Transifex\Config;
 use Mautic\Transifex\Connector\Resources;
 use Mautic\Transifex\Exception\MissingCredentialsException;
 use Mautic\Transifex\Transifex;
+use PHPUnit\Framework\Attributes\TestDox;
 
 /**
  * Test class for \Mautic\Transifex\ApiConnector.
  */
 final class ApiConnectorTest extends ApiConnectorTestCase
 {
-    /**
-     * @testdox The API does not connect when API credentials are not available
-     */
+    #[TestDox('The API does not connect when API credentials are not available')]
     public function testApiFailureWhenNoAuthenticationIsSet(): void
     {
         $this->expectException(MissingCredentialsException::class);
@@ -24,9 +23,7 @@ final class ApiConnectorTest extends ApiConnectorTestCase
         $transifex->getConnector(Resources::class)->getAll();
     }
 
-    /**
-     * @testdox When a custom base URL is set in the options the API request goes to that URL
-     */
+    #[TestDox('When a custom base URL is set in the options the API request goes to that URL')]
     public function testCustomBaseUrlIsUsed(): void
     {
         $this->prepareSuccessTest();

@@ -11,54 +11,54 @@ jobs:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
-        php-versions: ['7.4', '8.0', '8.1']
-  
-    name: Test PHP ${{ matrix.php-versions }}
+        php-versions: ['8.2', '8.3', '8.4', '8.5']
+        dependencies: ['highest']
+        include:
+          - php-versions: '8.2'
+            dependencies: 'lowest'
+
+    name: Test PHP ${{ matrix.php-versions }} (${{ matrix.dependencies }})
 
     steps:
-    - uses: actions/checkout@v2
-    
+    - uses: actions/checkout@v7
+
     - name: Setup PHP, with composer and extensions
       uses: shivammathur/setup-php@v2
       with:
         php-version: ${{ matrix.php-versions }}
-        coverage: pcov
+        coverage: none
+
+    - name: Validate composer.json
+      run: composer validate --strict
 
     - name: Install dependencies
-      run: |
-        composer validate
-        composer install --prefer-dist --no-progress --no-suggest
+      uses: ramsey/composer-install@v4
+      with:
+        dependency-versions: ${{ matrix.dependencies }}
 
     - name: Run PHPUnit
-      run: |
-        if [[ "${{ matrix.php-versions }}" == "7.4" ]]; then
-          composer test -- --coverage-clover=coverage.clover --testsuite=Unit
-          wget https://scrutinizer-ci.com/ocular.phar
-          php ocular.phar code-coverage:upload --format=php-clover coverage.clover
-        else
-          composer test -- --testsuite=Unit
-        fi
+      run: composer test -- --testsuite=Unit
 
   misc:
     runs-on: ubuntu-latest
     name: Test CS + PHPSTAN
 
     steps:
-    - uses: actions/checkout@v2
-    
+    - uses: actions/checkout@v7
+
     - name: Setup PHP, with composer and extensions
       uses: shivammathur/setup-php@v2
       with:
-        php-version: 8.0
+        php-version: '8.2'
+        coverage: none
 
     - name: Install dependencies
-      run: |
-        composer validate
-        composer install --prefer-dist --no-progress --no-suggest
+      uses: ramsey/composer-install@v4
 
     - name: Run PHPSTAN
       run: composer phpstan
 
     - name: Run CS checks
-      run: composer cs 
+      run: composer cs
